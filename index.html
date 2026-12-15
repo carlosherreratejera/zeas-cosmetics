@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Zeas Cosmetics</title>
+
+    <!-- Meta tags PWA para instalación en pantalla de inicio de iPhone / Safari -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Zeas Cosmetics">
+    <meta name="theme-color" content="#677E62">
+    <link id="apple-touch-icon-link" rel="apple-touch-icon" href="">
+
+    <!-- Fuente Cormorant Garamond cargada exclusivamente para el logotipo "Zeas Cosmetics" -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600;1,700&display=swap" rel="stylesheet">
+
+    <!-- Iconos Phosphor para interfaz limpia tipo iOS -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind CSS configurado con la paleta corporativa Zeas Cosmetics (#677E62 y #EBEBE5) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        logo: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Inter"', 'sans-serif'],
+                    },
+                    colors: {
+                        zeas: {
+                            sage: '#677E62',       /* Color primario corporativo */
+                            sageDark: '#546850',   /* Tono oscuro para hover y énfasis */
+                            sageSoft: '#E3EAE1',   /* Tinte suave en verde salvia */
+                            sageMist: '#F2F5F1',   /* Fondo sutil de interacción */
+                            cream: '#EBEBE5',      /* Color secundario / fondo alabastro */
+                            creamDark: '#DFDFD7',  /* Superficie secundaria cálida */
+                            border: '#DCDCD4',     /* Bordes sutiles de separación */
+                            charcoal: '#242A24',   /* Texto principal de alto contraste */
+                            muted: '#5E685E'       /* Texto secundario */
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Librería de escaneo de códigos de barras (EAN-13, EAN-8, UPC, CODE-128) -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <!-- Librería SheetJS para importar y exportar archivos Excel (.xlsx, .xls, .csv) -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+    <style>
+        /* Estilos base y soporte de Safe Area en iPhone */
+        body {
+            background-color: #EBEBE5;
+            color: #242A24;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: calc(164px + env(safe-area-inset-bottom));
+        }
+
+        .ios-header {
+            padding-top: max(12px, env(safe-area-inset-top));
+        }
+
+        .ios-bottom-nav {
+            padding-bottom: max(6px, env(safe-area-inset-bottom));
+        }
+
+        .summary-bar-offset {
+            bottom: calc(66px + max(6px, env(safe-area-inset-bottom)));
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Ajustes visuales del visor html5-qrcode */
+        #scanner-reader video {
+            border-radius: 1rem !important;
+            object-fit: cover !important;
+        }
+
+        #scanner-reader__dashboard_section_csr,
+        #scanner-reader__status_span {
+            display: none !important;
+        }
+
+        /* Línea de escaneo animada */
+        @keyframes laserSweep {
+            0% { top: 16%; opacity: 0.45; }
+            50% { top: 82%; opacity: 1; }
+            100% { top: 16%; opacity: 0.45; }
+        }
+
+        .laser-line {
+            animation: laserSweep 1.9s ease-in-out infinite;
+        }
+
+        /* Ocultar barra de desplazamiento en píldoras horizontales */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="font-sans text-zeas-charcoal antialiased selection:bg-zeas-sageSoft">
+
+    <!-- ===================================================================== -->
+    <!-- CABECERA PRINCIPAL: LOGOTIPO ZEAS COSMETICS + ACCIÓN DE VACIADO       -->
+    <!-- ===================================================================== -->
+    <header class="ios-header sticky top-0 z-30 bg-zeas-sage text-white px-3.5 pb-3 shadow-sm border-b border-zeas-sageDark/40 rounded-b-2xl">
+        <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+            <!-- Lockup de marca con isotipo SVG y únicamente "Zeas Cosmetics" en Cormorant Garamond italic -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-white/12 border border-white/20 flex items-center justify-center shrink-0">
+                    <!-- Isotipo orgánico de contornos anidados basado en Zeas Clinic -->
+                    <svg class="w-7 h-7 text-zeas-cream" viewBox="0 0 110 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M26 14 C56 11, 95 36, 93 69 C91 91, 65 93, 47 73 C31 55, 11 33, 14 21 C16 16, 20 14.5, 26 14 Z"
+                              stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M51 20 C73 25, 92 46, 90 69 C88 86, 67 87, 54 70 C43 55, 39 36, 44 24 C45.5 21, 48 19.5, 51 20 Z"
+                              stroke="currentColor" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M67 33 C80 39, 89 53, 87 68 C85 79, 70 79, 61 67 C55 59, 56 48, 62 37 C63.5 34.2, 65 32.5, 67 33 Z"
+                              stroke="currentColor" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <h1 class="font-logo italic text-[26px] font-bold tracking-tight leading-none text-white truncate">
+                    Zeas Cosmetics
+                </h1>
+            </div>
+
+            <!-- Botón superior para vaciar la calculadora -->
+            <button
+                id="btn-header-clear"
+                type="button"
+                onclick="openClearCalculatorModal()"
+                aria-label="Vaciar calculadora"
+                class="h-9 px-2.5 rounded-xl bg-white/12 hover:bg-white/20 active:scale-95 border border-white/15 flex items-center gap-1.5 text-zeas-cream shrink-0 transition"
+            >
+                <i class="ph-bold ph-trash text-sm"></i>
+                <span class="text-xs font-semibold">Vaciar</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- CONTENEDOR PRINCIPAL DE LAS 2 VISTAS FIJAS                            -->
+    <!-- ===================================================================== -->
+    <main class="max-w-lg mx-auto px-3 pt-3">
+
+        <!-- ================================================================= -->
+        <!-- VISTA 1: CALCULADORA                                              -->
+        <!-- ================================================================= -->
+        <section id="view-calculator" class="space-y-2.5">
+
+            <!-- Acciones principales: "Escanear código" y "+ Añadir del catálogo" -->
+            <div class="grid grid-cols-1 gap-2">
+                <button
+                    type="button"
+                    onclick="openBarcodeScanner()"
+                    class="w-full bg-zeas-sage hover:bg-zeas-sageDark active:scale-[0.99] text-white rounded-2xl py-3 px-4 flex items-center justify-center gap-2.5 shadow-sm border border-zeas-sageDark/30 transition"
+                >
+                    <span class="w-8 h-8 rounded-lg bg-zeas-cream text-zeas-sage flex items-center justify-center shrink-0">
+                        <i class="ph-bold ph-barcode text-xl"></i>
+                    </span>
+                    <span class="text-sm font-bold tracking-tight">Escanear código</span>
+                </button>
+
+                <button
+                    type="button"
+                    onclick="openCatalogSelectorSheet()"
+                    class="w-full bg-white hover:bg-zeas-sageMist active:scale-[0.99] border border-zeas-border text-zeas-charcoal rounded-xl py-2 px-3 flex items-center justify-center gap-1.5 shadow-2xs transition"
+                >
+                    <i class="ph-bold ph-plus-circle text-base text-zeas-sage"></i>
+                    <span class="text-xs font-bold">+ Añadir del catálogo</span>
+                </button>
+            </div>
+
+            <!-- Cabecera del listado compacto por líneas -->
+            <div class="flex items-center justify-between px-1 pt-0.5 border-b border-zeas-border pb-1">
+                <h2 class="text-sm font-bold text-zeas-charcoal tracking-tight">
+                    Productos en calculadora
+                </h2>
+                <span id="calc-lines-count" class="text-[11px] font-semibold text-zeas-muted tabular-nums">
+                    0 productos
+                </span>
+            </div>
+
+            <!-- Listado compacto por líneas horizontales -->
+            <div id="calc-rows-list" class="space-y-1.5">
+                <!-- Filas renderizadas dinámicamente -->
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VISTA 2: CATÁLOGO (100% SOLO LECTURA + IMPORTAR/EXPORTAR EXCEL)    -->
+        <!-- ================================================================= -->
+        <section id="view-catalog" class="hidden space-y-3 pb-6">
+
+            <!-- Barra de acciones Excel: Importar Excel y Exportar Excel -->
+            <div class="bg-white rounded-2xl p-3 border border-zeas-border shadow-2xs space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm font-bold text-zeas-charcoal leading-tight">
+                            Catálogo de cosméticos
+                        </h2>
+                        <p class="text-[11px] text-zeas-muted leading-snug mt-0.5">
+                            Solo lectura. Gestiona precios, secciones y códigos EAN desde Excel.
+                        </p>
+                    </div>
+                    <span class="shrink-0 text-[10px] font-bold uppercase tracking-wider bg-zeas-cream text-zeas-sageDark border border-zeas-border px-2 py-0.5 rounded-md">
+                        Solo lectura
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <!-- Importar archivo Excel (.xlsx, .xls, .csv) -->
+                    <label class="bg-zeas-sage hover:bg-zeas-sageDark active:scale-[0.98] text-white font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs transition">
+                        <i class="ph-bold ph-file-arrow-up text-base"></i>
+                        <span>Importar Excel</span>
+                        <input
+                            id="excel-import-input"
+                            type="file"
+                            accept=".xlsx,.xls,.csv"
+                            onchange="handleExcelImport(event)"
+                            class="hidden"
+                        >
+                    </label>
+
+                    <!-- Exportar catálogo actual a .xlsx -->
+                    <button
+                        type="button"
+                        onclick="exportCatalogToExcel()"
+                        class="bg-zeas-cream hover:bg-zeas-creamDark active:scale-[0.98] text-zeas-charcoal font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 border border-zeas-border transition"
+                    >
+                        <i class="ph-bold ph-file-arrow-down text-base text-zeas-sage"></i>
+                        <span>Exportar Excel</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Buscador rápido en catálogo -->
+            <div class="relative">
+                <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zeas-muted text-base"></i>
+                <input
+                    id="catalog-search-input"
+                    type="text"
+                    oninput="renderCatalogView()"
+                    placeholder="Buscar cosmético o código de barras..."
+                    class="w-full bg-white pl-9 pr-8 py-2 rounded-xl border border-zeas-border text-xs font-medium text-zeas-charcoal placeholder:text-zeas-muted focus:outline-none focus:ring-2 focus:ring-zeas-sage shadow-2xs"
+                >
+                <button
+                    id="catalog-search-clear"
+                    type="button"
+                    onclick="clearCatalogSearch()"
+                    aria-label="Limpiar búsqueda"
+                    class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-zeas-cream text-zeas-muted items-center justify-center"
+                >
+                    <i class="ph-bold ph-x text-[11px]"></i>
+                </button>
+            </div>
+
+            <!-- Píldoras de filtro por las 4 secciones + Todas -->
+            <div id="catalog-section-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                <!-- Píldoras generadas por JS -->
+            </div>
+
+            <!-- Contenedor de productos agrupados por las 4 secciones clínicas -->
+            <div id="catalog-grouped-container" class="space-y-3.5">
+                <!-- Secciones renderizadas por JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- BARRA RESUMEN INFERIOR FIJA SOBRE LA NAVEGACIÓN (SOLO EN CALCULADORA)  -->
+    <!-- ===================================================================== -->
+    <div id="calc-summary-bar" class="summary-bar-offset fixed inset-x-0 z-30 px-3 pointer-events-none">
+        <div class="max-w-lg mx-auto pointer-events-auto bg-white/95 backdrop-blur-md border border-zeas-sage/35 rounded-2xl px-3.5 py-2.5 shadow-lg flex items-center justify-between gap-2.5">
+            <div class="min-w-0">
+                <p class="text-[11px] font-bold text-zeas-charcoal leading-tight">
+                    Total de productos seleccionados
+                </p>
+                <p class="text-[11px] font-medium text-zeas-muted leading-tight mt-0.5 tabular-nums">
+                    <span id="summary-selected-products" class="text-zeas-sage font-bold">0</span> productos · <span id="summary-units-count" class="text-zeas-charcoal font-semibold">0</span> uds
+                </p>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button
+                    type="button"
+                    onclick="openClearCalculatorModal()"
+                    class="px-2.5 py-1.5 rounded-xl bg-zeas-cream hover:bg-zeas-creamDark text-zeas-charcoal text-[11px] font-semibold border border-zeas-border transition"
+                >
+                    Limpiar
+                </button>
+                <div class="pl-2 border-l border-zeas-border text-right">
+                    <span id="summary-total-euros" class="text-lg font-extrabold text-zeas-sage tracking-tight tabular-nums">
+                        0,00 €
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA: "CALCULADORA" Y "CATÁLOGO"        -->
+    <!-- ===================================================================== -->
+    <nav class="ios-bottom-nav fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-zeas-border shadow-[0_-4px_16px_rgba(36,42,36,0.06)]">
+        <div class="max-w-lg mx-auto grid grid-cols-2 h-16">
+            <button
+                id="nav-tab-calc"
+                type="button"
+                onclick="switchMainView('calc')"
+                class="flex flex-col items-center justify-center gap-0.5 text-zeas-sage font-bold border-r border-zeas-cream transition"
+            >
+                <i class="ph-fill ph-calculator text-xl"></i>
+                <span class="text-[11px]">Calculadora</span>
+            </button>
+
+            <button
+                id="nav-tab-catalog"
+                type="button"
+                onclick="switchMainView('catalog')"
+                class="flex flex-col items-center justify-center gap-0.5 text-zeas-muted font-medium transition"
+            >
+                <i class="ph ph-books text-xl"></i>
+                <span class="text-[11px]">Catálogo</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL SELECTOR "+ AÑADIR DEL CATÁLOGO" (CHECK ✓ + 4 SECCIONES)      -->
+    <!-- ===================================================================== -->
+    <div id="modal-catalog-selector" class="hidden fixed inset-0 z-50 bg-zeas-charcoal/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-zeas-cream w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 shadow-2xl max-h-[85vh] flex flex-col space-y-2.5 border border-zeas-border">
+            <div class="flex items-center justify-between px-0.5">
+                <div>
+                    <h3 class="text-base font-bold text-zeas-charcoal leading-tight">Añadir del catálogo</h3>
+                    <p class="text-[11px] text-zeas-muted mt-0.5">Marca o desmarca con el check para incluir en la calculadora</p>
+                </div>
+                <button
+                    type="button"
+                    onclick="closeCatalogSelectorSheet()"
+                    aria-label="Cerrar selector"
+                    class="w-8 h-8 rounded-full bg-white border border-zeas-border text-zeas-charcoal flex items-center justify-center active:scale-95 transition"
+                >
+                    <i class="ph-bold ph-x text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Buscador rápido dentro del selector -->
+            <div class="relative">
+                <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zeas-muted text-sm"></i>
+                <input
+                    id="sheet-search-input"
+                    type="text"
+                    oninput="renderCatalogSelectorList()"
+                    placeholder="Buscar cosmético o código..."
+                    class="w-full bg-white border border-zeas-border rounded-xl pl-8 pr-3 py-2 text-xs font-medium text-zeas-charcoal placeholder:text-zeas-muted focus:outline-none focus:ring-2 focus:ring-zeas-sage"
+                >
+            </div>
+
+            <!-- Píldoras de las 4 secciones en el selector -->
+            <div id="sheet-section-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                <!-- Renderizado por JS -->
+            </div>
+
+            <!-- Lista de productos únicamente con check (✓) a la derecha -->
+            <div id="sheet-products-list" class="overflow-y-auto bg-white rounded-2xl border border-zeas-border divide-y divide-zeas-cream flex-1 px-2.5">
+                <!-- Renderizado por JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL ESCÁNER DE CÓDIGO DE BARRAS + ENTRADA MANUAL / SIMULACIÓN      -->
+    <!-- ===================================================================== -->
+    <div id="modal-barcode-scanner" class="hidden fixed inset-0 z-50 bg-zeas-charcoal/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-zeas-cream w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 shadow-2xl space-y-3 border border-zeas-border">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-zeas-charcoal leading-tight">Escanear código de barras</h3>
+                    <p class="text-[11px] text-zeas-muted mt-0.5">Enfoca el código EAN del envase con la cámara</p>
+                </div>
+                <button
+                    type="button"
+                    onclick="closeBarcodeScanner()"
+                    aria-label="Cerrar escáner"
+                    class="w-8 h-8 rounded-full bg-white border border-zeas-border text-zeas-charcoal flex items-center justify-center"
+                >
+                    <i class="ph-bold ph-x text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Visor de cámara -->
+            <div class="relative rounded-2xl overflow-hidden bg-zeas-charcoal min-h-[210px] flex items-center justify-center border-2 border-zeas-sage">
+                <div id="scanner-reader" class="w-full"></div>
+                <div id="scanner-guide-overlay" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-4">
+                    <div class="relative w-4/5 h-24 border-2 border-zeas-cream/80 rounded-xl">
+                        <div class="laser-line absolute left-2 right-2 h-0.5 bg-[#B2CFA9] shadow-[0_0_10px_#B2CFA9]"></div>
+                    </div>
+                </div>
+                <p id="scanner-fallback-msg" class="hidden text-xs text-zeas-cream/90 text-center px-6">
+                    Cámara no disponible en este entorno. Puedes introducir o simular un código EAN debajo.
+                </p>
+            </div>
+
+            <!-- Entrada manual o simulación de código EAN -->
+            <form onsubmit="handleManualBarcodeSubmit(event)" class="space-y-1.5">
+                <label for="manual-barcode-field" class="block text-[11px] font-semibold text-zeas-muted">
+                    Introducir o simular código EAN (ej. 8412345610011):
+                </label>
+                <div class="flex gap-2">
+                    <input
+                        id="manual-barcode-field"
+                        type="text"
+                        inputmode="numeric"
+                        placeholder="Código de barras EAN..."
+                        class="flex-1 bg-white border border-zeas-border rounded-xl px-3 py-2 text-xs font-mono text-zeas-charcoal focus:outline-none focus:ring-2 focus:ring-zeas-sage"
+                    >
+                    <button
+                        type="submit"
+                        class="bg-zeas-sage hover:bg-zeas-sageDark text-white font-bold text-xs px-3.5 rounded-xl shrink-0 active:scale-95 transition"
+                    >
+                        Añadir
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DE CONFIRMACIÓN PARA LIMPIAR / VACIAR CALCULADORA              -->
+    <!-- ===================================================================== -->
+    <div id="modal-clear-confirm" class="hidden fixed inset-0 z-50 bg-zeas-charcoal/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl text-center space-y-3.5 border border-zeas-border">
+            <div class="w-11 h-11 rounded-2xl bg-zeas-sageSoft text-zeas-sage flex items-center justify-center mx-auto">
+                <i class="ph-bold ph-trash text-xl"></i>
+            </div>
+            <div>
+                <h3 class="text-base font-bold text-zeas-charcoal">¿Limpiar calculadora?</h3>
+                <p class="text-xs text-zeas-muted mt-1">Se quitarán todos los productos añadidos actualmente.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <button
+                    type="button"
+                    onclick="closeClearCalculatorModal()"
+                    class="bg-zeas-cream hover:bg-zeas-creamDark text-zeas-charcoal font-semibold text-xs py-2.5 rounded-xl transition"
+                >
+                    Cancelar
+                </button>
+                <button
+                    type="button"
+                    onclick="confirmClearCalculator()"
+                    class="bg-zeas-sage hover:bg-zeas-sageDark text-white font-bold text-xs py-2.5 rounded-xl shadow-2xs transition"
+                >
+                    Limpiar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- NOTIFICACIÓN FLOTANTE (TOAST)                                         -->
+    <!-- ===================================================================== -->
+    <div id="toast-notification" class="pointer-events-none opacity-0 transition-all duration-300 fixed top-16 inset-x-4 max-w-sm mx-auto z-50 bg-zeas-charcoal/95 text-zeas-cream text-xs font-medium px-3.5 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 border border-white/10">
+        <i id="toast-icon" class="ph-fill ph-check-circle text-[#B2CFA9] text-base shrink-0"></i>
+        <span id="toast-message">Listo</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LÓGICA DE APLICACIÓN ZEAS COSMETICS                                   -->
+    <!-- ===================================================================== -->
+    <script>
+        const STORAGE_KEYS = {
+            CATALOG: 'zeas_cosmetics_v4_catalog',
+            CART: 'zeas_cosmetics_v4_cart'
+        };
+
+        // Las 4 secciones clínicas exactas
+        const CLINICAL_SECTIONS = [
+            'Grasa/Acné',
+            'Manchas',
+            'Arrugas',
+            'Rosácea'
+        ];
+
+        // Etiquetas suaves coherentes con la paleta #677E62 y #EBEBE5
+        const SECTION_BADGES = {
+            'Grasa/Acné': 'bg-zeas-sageSoft text-zeas-sageDark border-zeas-sage/30',
+            'Manchas': 'bg-[#F3EFE2] text-[#735E32] border-[#E2D8BE]',
+            'Arrugas': 'bg-[#ECEAE4] text-[#4F4D47] border-[#D6D2C9]',
+            'Rosácea': 'bg-[#F3E9E7] text-[#7D4D47] border-[#E3CECA]'
+        };
+
+        // Catálogo inicial repartido entre las 4 secciones con códigos EAN-13 numéricos
+        const INITIAL_CATALOG = [
+            {
+                id: 'zc_ga_01',
+                section: 'Grasa/Acné',
+                barcode: '8412345610011',
+                name: 'Gel Limpiador Purificante Salicílico 2%',
+                price: 26.50
+            },
+            {
+                id: 'zc_ga_02',
+                section: 'Grasa/Acné',
+                barcode: '8412345610028',
+                name: 'Sérum Seborregulador Niacinamida 10% Zinc',
+                price: 38.00
+            },
+            {
+                id: 'zc_ga_03',
+                section: 'Grasa/Acné',
+                barcode: '8412345610035',
+                name: 'Fotoprotector Fluido Oil-Free SPF50+',
+                price: 34.90
+            },
+            {
+                id: 'zc_ma_01',
+                section: 'Manchas',
+                barcode: '8412345620010',
+                name: 'Sérum Despigmentante Tranexámico y Kójico',
+                price: 58.00
+            },
+            {
+                id: 'zc_ma_02',
+                section: 'Manchas',
+                barcode: '8412345620027',
+                name: 'Concentrado Antioxidante Vitamina C 15%',
+                price: 52.00
+            },
+            {
+                id: 'zc_ma_03',
+                section: 'Manchas',
+                barcode: '8412345620034',
+                name: 'Fotoprotector Mineral Antimanchas Color SPF50+',
+                price: 37.50
+            },
+            {
+                id: 'zc_ar_01',
+                section: 'Arrugas',
+                barcode: '8412345630019',
+                name: 'Sérum Retinol Microencapsulado Renovador 0.5%',
+                price: 64.00
+            },
+            {
+                id: 'zc_ar_02',
+                section: 'Arrugas',
+                barcode: '8412345630026',
+                name: 'Contorno de Ojos Péptidos Reafirmantes',
+                price: 46.50
+            },
+            {
+                id: 'zc_ar_03',
+                section: 'Arrugas',
+                barcode: '8412345630033',
+                name: 'Crema Redensificante Hialurónico Reticulado',
+                price: 59.90
+            },
+            {
+                id: 'zc_ro_01',
+                section: 'Rosácea',
+                barcode: '8412345640018',
+                name: 'Emulsión Calmante Antirrojeces Azelaico 15%',
+                price: 42.00
+            },
+            {
+                id: 'zc_ro_02',
+                section: 'Rosácea',
+                barcode: '8412345640025',
+                name: 'Bálsamo Reparador Barrera Cutánea Post-Láser',
+                price: 39.90
+            },
+            {
+                id: 'zc_ro_03',
+                section: 'Rosácea',
+                barcode: '8412345640032',
+                name: 'Limpiador Sindet Dermatológico Piel Sensible',
+                price: 24.50
+            }
+        ];
+
+        // Estado inicial en calculadora (incluyendo 1 producto recomendado a 0 uds)
+        const INITIAL_CART = [
+            { productId: 'zc_ga_02', qty: 1, checked: true },
+            { productId: 'zc_ar_01', qty: 0, checked: false },
+            { productId: 'zc_ma_03', qty: 2, checked: true }
+        ];
+
+        let state = {
+            currentView: 'calc',
+            catalog: [],
+            cart: [],
+            catalogSectionFilter: 'Todas',
+            sheetSectionFilter: 'Todas'
+        };
+
+        let html5QrScanner = null;
+        let isScannerRunning = false;
+        let lastScanTimestamp = 0;
+
+        /**
+         * Genera el icono para pantalla de inicio de iPhone (#677E62 con isotipo en #EBEBE5).
+         */
+        function buildAppleTouchIcon() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 180;
+                canvas.height = 180;
+                const ctx = canvas.getContext('2d');
+
+                ctx.fillStyle = '#677E62';
+                ctx.fillRect(0, 0, 180, 180);
+
+                ctx.save();
+                ctx.translate(24, 30);
+                ctx.scale(1.22, 1.22);
+                ctx.strokeStyle = '#EBEBE5';
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                const path1 = new Path2D('M26 14 C56 11, 95 36, 93 69 C91 91, 65 93, 47 73 C31 55, 11 33, 14 21 C16 16, 20 14.5, 26 14 Z');
+                ctx.lineWidth = 6.5;
+                ctx.stroke(path1);
+
+                const path2 = new Path2D('M51 20 C73 25, 92 46, 90 69 C88 86, 67 87, 54 70 C43 55, 39 36, 44 24 C45.5 21, 48 19.5, 51 20 Z');
+                ctx.lineWidth = 5.8;
+                ctx.stroke(path2);
+
+                const path3 = new Path2D('M67 33 C80 39, 89 53, 87 68 C85 79, 70 79, 61 67 C55 59, 56 48, 62 37 C63.5 34.2, 65 32.5, 67 33 Z');
+                ctx.lineWidth = 5.2;
+                ctx.stroke(path3);
+
+                ctx.restore();
+
+                const link = document.getElementById('apple-touch-icon-link');
+                if (link) {
+                    link.href = canvas.toDataURL('image/png');
+                }
+            } catch (e) {}
+        }
+
+        // Formateo español en euros: 0,00 €
+        function formatEuros(amount) {
+            return Number(amount || 0).toLocaleString('es-ES', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + ' €';
+        }
+
+        // Normalización de texto sin tildes
+        function normalizeText(value) {
+            return String(value || '')
+                .trim()
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/\s+/g, ' ');
+        }
+
+        // Escapado HTML seguro
+        function escapeHtml(value) {
+            return String(value || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Limpieza de códigos numéricos de barras procedentes de Excel o teclado
+        function sanitizeBarcode(rawCode) {
+            if (rawCode === null || rawCode === undefined) return '';
+            if (typeof rawCode === 'number') {
+                return Math.trunc(rawCode).toString();
+            }
+            return String(rawCode).trim().replace(/\.0$/, '');
+        }
+
+        // Mapea nombres de sección o pestaña a las 4 secciones clínicas
+        function resolveClinicalSection(rawSection) {
+            const trimmed = String(rawSection || '').trim();
+            if (!trimmed) return 'Grasa/Acné';
+
+            const norm = normalizeText(trimmed);
+            if (norm.includes('grasa') || norm.includes('acne') || norm.includes('sebo')) {
+                return 'Grasa/Acné';
+            }
+            if (norm.includes('mancha') || norm.includes('pigment') || norm.includes('melasma')) {
+                return 'Manchas';
+            }
+            if (norm.includes('arruga') || norm.includes('edad') || norm.includes('antiaging') || norm.includes('retinol')) {
+                return 'Arrugas';
+            }
+            if (norm.includes('rosacea') || norm.includes('rojec') || norm.includes('sensible') || norm.includes('calman')) {
+                return 'Rosácea';
+            }
+            return trimmed;
+        }
+
+        function getSectionBadgeClass(sectionName) {
+            return SECTION_BADGES[sectionName] || 'bg-zeas-cream text-zeas-charcoal border-zeas-border';
+        }
+
+        function getAvailableSections() {
+            const extraSections = [];
+            state.catalog.forEach(item => {
+                const sec = item.section || 'Grasa/Acné';
+                if (!CLINICAL_SECTIONS.includes(sec) && !extraSections.includes(sec)) {
+                    extraSections.push(sec);
+                }
+            });
+            return [...CLINICAL_SECTIONS, ...extraSections];
+        }
+
+        // Sonido suave al detectar un código
+        let audioCtx = null;
+        function playScanTone() {
+            try {
+                if (!audioCtx) {
+                    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioCtor();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(1046.5, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.13);
+            } catch (e) {}
+        }
+
+        // Avisos flotantes no intrusivos
+        let toastTimeout = null;
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast-notification');
+            const icon = document.getElementById('toast-icon');
+            const textEl = document.getElementById('toast-message');
+
+            textEl.textContent = message;
+            if (type === 'warning') {
+                icon.className = 'ph-fill ph-warning-circle text-amber-300 text-base shrink-0';
+            } else if (type === 'error') {
+                icon.className = 'ph-fill ph-x-circle text-rose-300 text-base shrink-0';
+            } else {
+                icon.className = 'ph-fill ph-check-circle text-[#B2CFA9] text-base shrink-0';
+            }
+
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 3200);
+        }
+
+        // =====================================================================
+        // PERSISTENCIA EN LOCALSTORAGE
+        // =====================================================================
+        function loadStorage() {
+            try {
+                const rawCatalog = localStorage.getItem(STORAGE_KEYS.CATALOG);
+                if (rawCatalog) {
+                    state.catalog = JSON.parse(rawCatalog);
+                } else {
+                    state.catalog = JSON.parse(JSON.stringify(INITIAL_CATALOG));
+                    saveCatalog();
+                }
+
+                const rawCart = localStorage.getItem(STORAGE_KEYS.CART);
+                if (rawCart) {
+                    state.cart = JSON.parse(rawCart);
+                } else {
+                    state.cart = JSON.parse(JSON.stringify(INITIAL_CART));
+                    saveCart();
+                }
+            } catch (err) {
+                state.catalog = JSON.parse(JSON.stringify(INITIAL_CATALOG));
+                state.cart = JSON.parse(JSON.stringify(INITIAL_CART));
+            }
+        }
+
+        function saveCatalog() {
+            localStorage.setItem(STORAGE_KEYS.CATALOG, JSON.stringify(state.catalog));
+        }
+
+        function saveCart() {
+            localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(state.cart));
+        }
+
+        // =====================================================================
+        // NAVEGACIÓN ENTRE LAS 2 PESTAÑAS FIJAS: "CALCULADORA" Y "CATÁLOGO"
+        // =====================================================================
+        function switchMainView(viewName) {
+            state.currentView = viewName;
+
+            const calcView = document.getElementById('view-calculator');
+            const catalogView = document.getElementById('view-catalog');
+            const summaryBar = document.getElementById('calc-summary-bar');
+            const headerClearBtn = document.getElementById('btn-header-clear');
+
+            const calcTab = document.getElementById('nav-tab-calc');
+            const catalogTab = document.getElementById('nav-tab-catalog');
+
+            if (viewName === 'calc') {
+                calcView.classList.remove('hidden');
+                catalogView.classList.add('hidden');
+                summaryBar.classList.remove('hidden');
+                headerClearBtn.classList.remove('invisible');
+                document.body.style.paddingBottom = 'calc(164px + env(safe-area-inset-bottom))';
+
+                calcTab.className = 'flex flex-col items-center justify-center gap-0.5 text-zeas-sage font-bold border-r border-zeas-cream transition';
+                calcTab.querySelector('i').className = 'ph-fill ph-calculator text-xl';
+
+                catalogTab.className = 'flex flex-col items-center justify-center gap-0.5 text-zeas-muted font-medium transition';
+                catalogTab.querySelector('i').className = 'ph ph-books text-xl';
+
+                renderCalculatorView();
+            } else {
+                calcView.classList.add('hidden');
+                catalogView.classList.remove('hidden');
+                summaryBar.classList.add('hidden');
+                headerClearBtn.classList.add('invisible');
+                document.body.style.paddingBottom = 'calc(92px + env(safe-area-inset-bottom))';
+
+                catalogTab.className = 'flex flex-col items-center justify-center gap-0.5 text-zeas-sage font-bold transition';
+                catalogTab.querySelector('i').className = 'ph-fill ph-books text-xl';
+
+                calcTab.className = 'flex flex-col items-center justify-center gap-0.5 text-zeas-muted font-medium border-r border-zeas-cream transition';
+                calcTab.querySelector('i').className = 'ph ph-calculator text-xl';
+
+                renderCatalogView();
+            }
+        }
+
+        // =====================================================================
+        // VISTA 1: CALCULADORA COMPACTA POR LÍNEAS
+        // =====================================================================
+        function getProductById(productId) {
+            return state.catalog.find(p => p.id === productId);
+        }
+
+        function toggleCalculatorCheck(productId) {
+            const entry = state.cart.find(item => item.productId === productId);
+            if (!entry) return;
+
+            if (entry.checked && entry.qty > 0) {
+                entry.checked = false;
+                entry.qty = 0;
+            } else {
+                entry.checked = true;
+                entry.qty = Math.max(1, entry.qty || 1);
+            }
+
+            saveCart();
+            renderCalculatorView();
+        }
+
+        function adjustCalculatorQty(productId, delta) {
+            const entry = state.cart.find(item => item.productId === productId);
+            if (!entry) return;
+
+            const currentQty = entry.checked ? entry.qty : 0;
+            const nextQty = Math.max(0, currentQty + delta);
+
+            entry.qty = nextQty;
+            entry.checked = nextQty > 0;
+
+            saveCart();
+            renderCalculatorView();
+        }
+
+        function removeCalculatorRow(productId) {
+            state.cart = state.cart.filter(item => item.productId !== productId);
+            saveCart();
+            renderCalculatorView();
+        }
+
+        function addScannedToCalculator(productId) {
+            const existing = state.cart.find(item => item.productId === productId);
+            if (existing) {
+                const base = existing.checked ? existing.qty : 0;
+                existing.qty = base + 1;
+                existing.checked = true;
+            } else {
+                state.cart.unshift({
+                    productId,
+                    qty: 1,
+                    checked: true
+                });
+            }
+            saveCart();
+            renderCalculatorView();
+        }
+
+        function renderCalculatorView() {
+            const listEl = document.getElementById('calc-rows-list');
+            const linesCountEl = document.getElementById('calc-lines-count');
+            const selectedProductsEl = document.getElementById('summary-selected-products');
+            const unitsCountEl = document.getElementById('summary-units-count');
+            const totalEurosEl = document.getElementById('summary-total-euros');
+
+            state.cart = state.cart.filter(item => Boolean(getProductById(item.productId)));
+
+            linesCountEl.textContent = `${state.cart.length} ${state.cart.length === 1 ? 'producto' : 'productos'}`;
+
+            if (state.cart.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-white/85 rounded-2xl p-6 text-center border border-dashed border-zeas-border space-y-1.5">
+                        <i class="ph-bold ph-barcode text-2xl text-zeas-sage"></i>
+                        <p class="text-xs font-bold text-zeas-charcoal">No hay productos en la calculadora</p>
+                        <p class="text-[11px] text-zeas-muted">Escanea un código de barras o usa "+ Añadir del catálogo".</p>
+                    </div>
+                `;
+                selectedProductsEl.textContent = '0';
+                unitsCountEl.textContent = '0';
+                totalEurosEl.textContent = '0,00 €';
+                return;
+            }
+
+            let totalEuros = 0;
+            let activeUnitsTotal = 0;
+            let activeProductsCount = 0;
+
+            listEl.innerHTML = state.cart.map(entry => {
+                const product = getProductById(entry.productId);
+                const isActive = entry.checked && entry.qty > 0;
+                const qtyShown = isActive ? entry.qty : 0;
+                const subtotal = product.price * qtyShown;
+
+                if (isActive) {
+                    totalEuros += subtotal;
+                    activeUnitsTotal += qtyShown;
+                    activeProductsCount += 1;
+                }
+
+                const checkClass = isActive
+                    ? 'bg-zeas-sage border-zeas-sage text-white'
+                    : 'bg-white border-zeas-border text-transparent';
+
+                const cardClass = isActive
+                    ? 'bg-white border-zeas-border shadow-2xs'
+                    : 'bg-white/60 border-zeas-border/70';
+
+                const nameClass = isActive
+                    ? 'text-zeas-charcoal'
+                    : 'text-zeas-muted line-through decoration-zeas-border';
+
+                const minusClass = qtyShown === 0
+                    ? 'bg-zeas-cream/70 text-zeas-border cursor-not-allowed'
+                    : 'bg-zeas-sageSoft hover:bg-zeas-sage/20 text-zeas-sageDark active:scale-90';
+
+                const subtotalClass = isActive
+                    ? 'text-zeas-charcoal font-extrabold'
+                    : 'text-zeas-muted font-semibold';
+
+                return `
+                    <div class="rounded-xl border px-2 py-2 flex items-center gap-1.5 transition ${cardClass}">
+                        <!-- Check izquierdo compacto (20px) -->
+                        <button
+                            type="button"
+                            onclick="toggleCalculatorCheck('${product.id}')"
+                            aria-label="Incluir o excluir del total"
+                            class="w-5 h-5 rounded-[6px] border-[1.75px] flex items-center justify-center shrink-0 transition ${checkClass}"
+                        >
+                            <i class="ph-bold ph-check text-[11px]"></i>
+                        </button>
+
+                        <!-- Nombre del producto con máximo ancho útil y precio unitario -->
+                        <div
+                            onclick="toggleCalculatorCheck('${product.id}')"
+                            class="min-w-0 flex-1 pr-0.5 cursor-pointer"
+                        >
+                            <p class="text-[12.5px] font-semibold leading-[1.2] truncate ${nameClass}">
+                                ${escapeHtml(product.name)}
+                            </p>
+                            <p class="text-[10.5px] text-zeas-muted leading-tight mt-0.5 tabular-nums">
+                                ${formatEuros(product.price)} c/u
+                            </p>
+                        </div>
+
+                        <!-- Controles - y + circulares compactos (26px) -->
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button
+                                type="button"
+                                onclick="adjustCalculatorQty('${product.id}', -1)"
+                                ${qtyShown === 0 ? 'disabled' : ''}
+                                aria-label="Restar unidad"
+                                class="w-[26px] h-[26px] rounded-full flex items-center justify-center text-[11px] font-bold transition ${minusClass}"
+                            >
+                                <i class="ph-bold ph-minus"></i>
+                            </button>
+
+                            <span class="w-4 text-center text-xs font-bold tabular-nums ${isActive ? 'text-zeas-charcoal' : 'text-zeas-muted'}">
+                                ${qtyShown}
+                            </span>
+
+                            <button
+                                type="button"
+                                onclick="adjustCalculatorQty('${product.id}', 1)"
+                                aria-label="Sumar unidad"
+                                class="w-[26px] h-[26px] rounded-full bg-zeas-sageSoft hover:bg-zeas-sage/25 text-zeas-sageDark active:scale-90 flex items-center justify-center text-[11px] font-bold transition"
+                            >
+                                <i class="ph-bold ph-plus"></i>
+                            </button>
+                        </div>
+
+                        <!-- Subtotal compacto a la derecha + botón de eliminar fila -->
+                        <div class="pl-1.5 ml-0.5 border-l border-zeas-border flex items-center gap-1 shrink-0">
+                            <span class="text-[12px] min-w-[54px] text-right tabular-nums ${subtotalClass}">
+                                ${formatEuros(subtotal)}
+                            </span>
+                            <button
+                                type="button"
+                                onclick="removeCalculatorRow('${product.id}')"
+                                title="Eliminar fila"
+                                aria-label="Eliminar producto de la calculadora"
+                                class="w-6 h-6 rounded-lg text-zeas-muted/80 hover:text-rose-700 hover:bg-rose-50 active:scale-90 flex items-center justify-center transition"
+                            >
+                                <i class="ph-bold ph-trash text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            selectedProductsEl.textContent = String(activeProductsCount);
+            unitsCountEl.textContent = String(activeUnitsTotal);
+            totalEurosEl.textContent = formatEuros(totalEuros);
+        }
+
+        // Modal limpiar calculadora
+        function openClearCalculatorModal() {
+            if (state.cart.length === 0) {
+                showToast('La calculadora ya está vacía', 'warning');
+                return;
+            }
+            document.getElementById('modal-clear-confirm').classList.remove('hidden');
+        }
+
+        function closeClearCalculatorModal() {
+            document.getElementById('modal-clear-confirm').classList.add('hidden');
+        }
+
+        function confirmClearCalculator() {
+            state.cart = [];
+            saveCart();
+            renderCalculatorView();
+            closeClearCalculatorModal();
+            showToast('Calculadora limpiada');
+        }
+
+        // =====================================================================
+        // MODAL SELECTOR "+ AÑADIR DEL CATÁLOGO" (CHECK ✓ + 4 SECCIONES)
+        // =====================================================================
+        function openCatalogSelectorSheet() {
+            document.getElementById('sheet-search-input').value = '';
+            state.sheetSectionFilter = 'Todas';
+            document.getElementById('modal-catalog-selector').classList.remove('hidden');
+            renderSelectorPills();
+            renderCatalogSelectorList();
+        }
+
+        function closeCatalogSelectorSheet() {
+            document.getElementById('modal-catalog-selector').classList.add('hidden');
+        }
+
+        function setSelectorSection(sectionName) {
+            state.sheetSectionFilter = sectionName;
+            renderSelectorPills();
+            renderCatalogSelectorList();
+        }
+
+        function renderSelectorPills() {
+            const container = document.getElementById('sheet-section-pills');
+            const sections = ['Todas', ...getAvailableSections()];
+
+            container.innerHTML = sections.map(sec => {
+                const count = sec === 'Todas'
+                    ? state.catalog.length
+                    : state.catalog.filter(p => p.section === sec).length;
+
+                const isSelected = state.sheetSectionFilter === sec;
+                const cls = isSelected
+                    ? 'bg-zeas-sage text-white border-zeas-sage'
+                    : 'bg-white text-zeas-charcoal border-zeas-border';
+
+                return `
+                    <button
+                        type="button"
+                        onclick="setSelectorSection('${escapeHtml(sec)}')"
+                        class="shrink-0 px-2.5 py-1 rounded-xl border text-[11px] font-semibold flex items-center gap-1 transition ${cls}"
+                    >
+                        <span>${escapeHtml(sec)}</span>
+                        <span class="text-[10px] ${isSelected ? 'text-zeas-cream' : 'text-zeas-muted'}">${count}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleProductInCart(productId) {
+            const exists = state.cart.some(item => item.productId === productId);
+            if (exists) {
+                state.cart = state.cart.filter(item => item.productId !== productId);
+            } else {
+                state.cart.unshift({
+                    productId,
+                    qty: 1,
+                    checked: true
+                });
+            }
+
+            saveCart();
+            renderCalculatorView();
+            renderCatalogSelectorList();
+        }
+
+        function renderCatalogSelectorList() {
+            const query = normalizeText(document.getElementById('sheet-search-input').value);
+            const listEl = document.getElementById('sheet-products-list');
+
+            const filtered = state.catalog.filter(product => {
+                if (state.sheetSectionFilter !== 'Todas' && product.section !== state.sheetSectionFilter) {
+                    return false;
+                }
+                if (!query) return true;
+                return (
+                    normalizeText(product.name).includes(query) ||
+                    normalizeText(product.section).includes(query) ||
+                    String(product.barcode || '').toLowerCase().includes(query)
+                );
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <p class="py-7 text-center text-xs text-zeas-muted">
+                        No hay productos en este filtro
+                    </p>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(product => {
+                const isSelected = state.cart.some(item => item.productId === product.id);
+                const badgeCls = getSectionBadgeClass(product.section);
+
+                const checkBox = isSelected
+                    ? `<span class="w-5 h-5 rounded-[6px] bg-zeas-sage text-white flex items-center justify-center shrink-0">
+                           <i class="ph-bold ph-check text-[11px]"></i>
+                       </span>`
+                    : `<span class="w-5 h-5 rounded-[6px] border-[1.75px] border-zeas-border bg-white flex items-center justify-center shrink-0"></span>`;
+
+                return `
+                    <button
+                        type="button"
+                        onclick="toggleProductInCart('${product.id}')"
+                        class="w-full py-2.5 px-1 flex items-center justify-between gap-2.5 text-left active:bg-zeas-sageMist transition"
+                    >
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-semibold text-zeas-charcoal truncate">${escapeHtml(product.name)}</p>
+                            <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                                <span class="text-[11px] font-bold text-zeas-sageDark tabular-nums">${formatEuros(product.price)}</span>
+                                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ${badgeCls}">
+                                    ${escapeHtml(product.section)}
+                                </span>
+                            </div>
+                        </div>
+                        ${checkBox}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // ESCÁNER DE CÓDIGOS DE BARRAS (CÁMARA + ENTRADA MANUAL / SIMULACIÓN)
+        // =====================================================================
+        function supportedBarcodeFormats() {
+            if (typeof Html5QrcodeSupportedFormats === 'undefined') return undefined;
+            return [
+                Html5QrcodeSupportedFormats.EAN_13,
+                Html5QrcodeSupportedFormats.EAN_8,
+                Html5QrcodeSupportedFormats.UPC_A,
+                Html5QrcodeSupportedFormats.UPC_E,
+                Html5QrcodeSupportedFormats.CODE_128
+            ];
+        }
+
+        async function openBarcodeScanner() {
+            document.getElementById('manual-barcode-field').value = '';
+            document.getElementById('scanner-fallback-msg').classList.add('hidden');
+            document.getElementById('scanner-guide-overlay').classList.remove('hidden');
+            document.getElementById('modal-barcode-scanner').classList.remove('hidden');
+
+            try {
+                if (!html5QrScanner) {
+                    html5QrScanner = new Html5Qrcode('scanner-reader', {
+                        formatsToSupport: supportedBarcodeFormats(),
+                        verbose: false
+                    });
+                }
+
+                await html5QrScanner.start(
+                    { facingMode: 'environment' },
+                    {
+                        fps: 12,
+                        qrbox: { width: 240, height: 105 },
+                        aspectRatio: 1.5
+                    },
+                    (decodedText) => {
+                        const now = Date.now();
+                        if (now - lastScanTimestamp < 1400) return;
+                        lastScanTimestamp = now;
+
+                        playScanTone();
+                        handleBarcodeLookup(decodedText.trim());
+                    },
+                    () => {}
+                );
+                isScannerRunning = true;
+            } catch (err) {
+                isScannerRunning = false;
+                document.getElementById('scanner-guide-overlay').classList.add('hidden');
+                document.getElementById('scanner-fallback-msg').classList.remove('hidden');
+            }
+        }
+
+        async function closeBarcodeScanner() {
+            try {
+                if (html5QrScanner && isScannerRunning) {
+                    await html5QrScanner.stop();
+                }
+            } catch (e) {}
+            isScannerRunning = false;
+            document.getElementById('modal-barcode-scanner').classList.add('hidden');
+        }
+
+        function handleManualBarcodeSubmit(event) {
+            event.preventDefault();
+            const rawCode = sanitizeBarcode(document.getElementById('manual-barcode-field').value);
+            if (!rawCode) {
+                showToast('Introduce un código numérico de barras', 'warning');
+                return;
+            }
+            playScanTone();
+            handleBarcodeLookup(rawCode);
+        }
+
+        async function handleBarcodeLookup(rawCode) {
+            const cleanCode = sanitizeBarcode(rawCode);
+            if (!cleanCode) return;
+
+            const match = state.catalog.find(
+                p => sanitizeBarcode(p.barcode).toLowerCase() === cleanCode.toLowerCase()
+            );
+
+            await closeBarcodeScanner();
+
+            if (match) {
+                addScannedToCalculator(match.id);
+                showToast(`Añadido: ${match.name}`);
+            } else {
+                showToast('Código no encontrado. Añádelo en tu Excel e impórtalo.', 'warning');
+            }
+        }
+
+        // =====================================================================
+        // VISTA 2: CATÁLOGO DE SOLO LECTURA AGRUPADO POR LAS 4 SECCIONES
+        // =====================================================================
+        function clearCatalogSearch() {
+            document.getElementById('catalog-search-input').value = '';
+            renderCatalogView();
+        }
+
+        function selectCatalogSection(sectionName) {
+            state.catalogSectionFilter = sectionName;
+            renderCatalogView();
+        }
+
+        function renderCatalogSectionPills() {
+            const pillsEl = document.getElementById('catalog-section-pills');
+            const sections = ['Todas', ...getAvailableSections()];
+
+            if (!sections.includes(state.catalogSectionFilter)) {
+                state.catalogSectionFilter = 'Todas';
+            }
+
+            pillsEl.innerHTML = sections.map(sec => {
+                const count = sec === 'Todas'
+                    ? state.catalog.length
+                    : state.catalog.filter(p => p.section === sec).length;
+
+                const active = state.catalogSectionFilter === sec;
+                const cls = active
+                    ? 'bg-zeas-sage text-white border-zeas-sage shadow-2xs'
+                    : 'bg-white text-zeas-charcoal border-zeas-border';
+
+                return `
+                    <button
+                        type="button"
+                        onclick="selectCatalogSection('${escapeHtml(sec)}')"
+                        class="shrink-0 px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition ${cls}"
+                    >
+                        <span>${escapeHtml(sec)}</span>
+                        <span class="text-[10px] px-1.5 py-0.2 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-zeas-cream text-zeas-muted'}">${count}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderCatalogView() {
+            renderCatalogSectionPills();
+
+            const searchInput = document.getElementById('catalog-search-input');
+            const clearBtn = document.getElementById('catalog-search-clear');
+            const container = document.getElementById('catalog-grouped-container');
+
+            const rawSearch = searchInput.value.trim();
+            if (rawSearch) {
+                clearBtn.classList.remove('hidden');
+                clearBtn.classList.add('flex');
+            } else {
+                clearBtn.classList.add('hidden');
+                clearBtn.classList.remove('flex');
+            }
+
+            const query = normalizeText(rawSearch);
+
+            const matchingProducts = state.catalog.filter(product => {
+                if (state.catalogSectionFilter !== 'Todas' && product.section !== state.catalogSectionFilter) {
+                    return false;
+                }
+                if (!query) return true;
+                return (
+                    normalizeText(product.name).includes(query) ||
+                    normalizeText(product.section).includes(query) ||
+                    String(product.barcode || '').toLowerCase().includes(query)
+                );
+            });
+
+            if (matchingProducts.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-7 text-center border border-zeas-border">
+                        <p class="text-xs font-medium text-zeas-muted">No se encontraron productos con ese criterio</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const sectionsToRender = state.catalogSectionFilter === 'Todas'
+                ? getAvailableSections()
+                : [state.catalogSectionFilter];
+
+            container.innerHTML = sectionsToRender.map(sectionName => {
+                const items = matchingProducts.filter(p => p.section === sectionName);
+                if (items.length === 0) return '';
+
+                const badgeCls = getSectionBadgeClass(sectionName);
+
+                return `
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between px-1 border-b border-zeas-border pb-1">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-zeas-charcoal">
+                                ${escapeHtml(sectionName)}
+                            </h3>
+                            <span class="text-[11px] font-semibold text-zeas-muted tabular-nums">
+                                ${items.length}
+                            </span>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            ${items.map(product => {
+                                const codeLabel = product.barcode ? escapeHtml(product.barcode) : 'Sin código';
+                                return `
+                                    <div class="bg-white rounded-xl px-3 py-2.5 border border-zeas-border shadow-2xs flex items-center justify-between gap-2.5">
+                                        <div class="min-w-0 flex-1">
+                                            <p class="text-xs font-semibold text-zeas-charcoal leading-snug">
+                                                ${escapeHtml(product.name)}
+                                            </p>
+                                            <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                                                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ${badgeCls}">
+                                                    ${escapeHtml(product.section)}
+                                                </span>
+                                                <span class="inline-flex items-center gap-1 font-mono text-[10px] text-zeas-muted bg-zeas-cream px-1.5 py-0.5 rounded">
+                                                    <i class="ph-bold ph-barcode text-zeas-sage"></i>
+                                                    ${codeLabel}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="shrink-0 pl-2 border-l border-zeas-cream text-right">
+                                            <span class="text-xs font-extrabold text-zeas-sageDark tabular-nums">
+                                                ${formatEuros(product.price)}
+                                            </span>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).filter(Boolean).join('');
+        }
+
+        // =====================================================================
+        // IMPORTACIÓN Y EXPORTACIÓN DE EXCEL (.xlsx, .xls, .csv)
+        // =====================================================================
+        function parsePrice(rawVal) {
+            if (typeof rawVal === 'number') {
+                return isNaN(rawVal) ? null : Math.max(0, Math.round(rawVal * 100) / 100);
+            }
+            if (rawVal === null || rawVal === undefined) return null;
+
+            let str = String(rawVal).replace(/[€$\s]/g, '').trim();
+            if (!str) return null;
+
+            if (str.includes(',') && str.includes('.')) {
+                if (str.lastIndexOf(',') > str.lastIndexOf('.')) {
+                    str = str.replace(/\./g, '').replace(',', '.');
+                } else {
+                    str = str.replace(/,/g, '');
+                }
+            } else if (str.includes(',')) {
+                str = str.replace(',', '.');
+            }
+
+            const num = parseFloat(str);
+            return isNaN(num) || num < 0 ? null : Math.round(num * 100) / 100;
+        }
+
+        function inferSectionFromTabName(sheetName, totalSheets) {
+            const trimmed = String(sheetName || '').trim();
+            const norm = normalizeText(trimmed);
+            const genericName =
+                norm.startsWith('hoja') ||
+                norm.startsWith('sheet') ||
+                norm.includes('catalogo') ||
+                norm.includes('cosmetico') ||
+                norm.includes('producto') ||
+                norm.includes('zeas');
+
+            if (!genericName) {
+                return resolveClinicalSection(trimmed);
+            }
+            return totalSheets > 1 ? resolveClinicalSection(trimmed) : '';
+        }
+
+        function handleExcelImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (typeof XLSX === 'undefined') {
+                showToast('No se pudo cargar la librería de Excel', 'error');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const sheetCount = workbook.SheetNames.length;
+                    const importedCatalog = [];
+
+                    workbook.SheetNames.forEach(sheetName => {
+                        const sheet = workbook.Sheets[sheetName];
+                        const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+                        if (!rows || rows.length === 0) return;
+
+                        const tabSection = inferSectionFromTabName(sheetName, sheetCount);
+
+                        rows.forEach((row, idx) => {
+                            let sectionVal = '';
+                            let barcodeVal = '';
+                            let nameVal = '';
+                            let priceVal = null;
+
+                            Object.keys(row).forEach(colKey => {
+                                const normCol = normalizeText(colKey).replace(/[_\-]/g, ' ');
+                                const cell = row[colKey];
+
+                                if (
+                                    normCol.includes('seccion') ||
+                                    normCol.includes('categoria') ||
+                                    normCol.includes('familia') ||
+                                    normCol.includes('tipo')
+                                ) {
+                                    if (!sectionVal) sectionVal = String(cell || '').trim();
+                                } else if (
+                                    normCol.includes('codigo') ||
+                                    normCol.includes('barra') ||
+                                    normCol.includes('ean') ||
+                                    normCol.includes('barcode') ||
+                                    normCol === 'ref' ||
+                                    normCol === 'referencia'
+                                ) {
+                                    if (!barcodeVal) barcodeVal = sanitizeBarcode(cell);
+                                } else if (
+                                    normCol.includes('nombre') ||
+                                    normCol.includes('producto') ||
+                                    normCol.includes('cosmetico') ||
+                                    normCol.includes('descripcion')
+                                ) {
+                                    if (!nameVal) nameVal = String(cell || '').trim();
+                                } else if (
+                                    normCol.includes('precio') ||
+                                    normCol.includes('pvp') ||
+                                    normCol.includes('importe') ||
+                                    normCol.includes('euros') ||
+                                    colKey.includes('€')
+                                ) {
+                                    if (priceVal === null) priceVal = parsePrice(cell);
+                                }
+                            });
+
+                            if (!nameVal || priceVal === null) return;
+
+                            const finalSection = resolveClinicalSection(sectionVal || tabSection || 'Grasa/Acné');
+
+                            let prevMatch = null;
+                            if (barcodeVal) {
+                                prevMatch = state.catalog.find(
+                                    old => sanitizeBarcode(old.barcode).toLowerCase() === barcodeVal.toLowerCase()
+                                );
+                            }
+                            if (!prevMatch) {
+                                prevMatch = state.catalog.find(
+                                    old => normalizeText(old.name) === normalizeText(nameVal)
+                                );
+                            }
+
+                            let itemId = prevMatch
+                                ? prevMatch.id
+                                : `zc_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
+
+                            if (importedCatalog.some(p => p.id === itemId)) {
+                                itemId = `zc_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 7)}`;
+                            }
+
+                            importedCatalog.push({
+                                id: itemId,
+                                section: finalSection,
+                                barcode: barcodeVal,
+                                name: nameVal,
+                                price: priceVal
+                            });
+                        });
+                    });
+
+                    if (importedCatalog.length === 0) {
+                        showToast('El archivo no contiene filas válidas de Nombre y Precio', 'warning');
+                        return;
+                    }
+
+                    state.catalog = importedCatalog;
+                    state.cart = state.cart.filter(c => state.catalog.some(p => p.id === c.productId));
+
+                    saveCatalog();
+                    saveCart();
+                    renderCatalogView();
+                    renderCalculatorView();
+
+                    showToast(`Importados ${importedCatalog.length} productos en Zeas Cosmetics`);
+                } catch (err) {
+                    showToast('Error al leer el archivo Excel', 'error');
+                }
+            };
+
+            reader.readAsArrayBuffer(file);
+            event.target.value = '';
+        }
+
+        function exportCatalogToExcel() {
+            if (typeof XLSX === 'undefined') {
+                showToast('No se pudo generar el archivo Excel', 'error');
+                return;
+            }
+
+            const rows = state.catalog.map(item => ({
+                Codigo_Barras: item.barcode || '',
+                Nombre: item.name,
+                Precio: Number(item.price),
+                Seccion: item.section || 'Grasa/Acné'
+            }));
+
+            const worksheet = XLSX.utils.json_to_sheet(rows);
+            worksheet['!cols'] = [
+                { wch: 18 },
+                { wch: 46 },
+                { wch: 12 },
+                { wch: 16 }
+            ];
+
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Zeas_Cosmetics');
+
+            XLSX.writeFile(workbook, 'Zeas_Cosmetics_Catalogo.xlsx');
+            showToast('Catálogo exportado a Excel (.xlsx)');
+        }
+
+        // Inicio de aplicación
+        window.onload = function () {
+            buildAppleTouchIcon();
+            loadStorage();
+            switchMainView('calc');
+        };
+    </script>
+</body>
+</html>
