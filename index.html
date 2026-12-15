@@ -23,29 +23,31 @@
     <!-- Tailwind CSS configurado con la paleta corporativa Zeas Cosmetics (#677E62 y #EBEBE5) -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        logo: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-                        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Inter"', 'sans-serif'],
-                    },
-                    colors: {
-                        zeas: {
-                            sage: '#677E62',       /* Color primario corporativo */
-                            sageDark: '#546850',   /* Tono oscuro para hover y énfasis */
-                            sageSoft: '#E3EAE1',   /* Tinte suave en verde salvia */
-                            sageMist: '#F2F5F1',   /* Fondo sutil de interacción */
-                            cream: '#EBEBE5',      /* Color secundario / fondo alabastro */
-                            creamDark: '#DFDFD7',  /* Superficie secundaria cálida */
-                            border: '#DCDCD4',     /* Bordes sutiles de separación */
-                            charcoal: '#242A24',   /* Texto principal de alto contraste */
-                            muted: '#5E685E'       /* Texto secundario */
+        if (typeof window.tailwind !== 'undefined') {
+            window.tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            logo: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Inter"', 'sans-serif'],
+                        },
+                        colors: {
+                            zeas: {
+                                sage: '#677E62',       /* Color primario corporativo */
+                                sageDark: '#546850',   /* Tono oscuro para hover y énfasis */
+                                sageSoft: '#E3EAE1',   /* Tinte suave en verde salvia */
+                                sageMist: '#F2F5F1',   /* Fondo sutil de interacción */
+                                cream: '#EBEBE5',      /* Color secundario / fondo alabastro */
+                                creamDark: '#DFDFD7',  /* Superficie secundaria cálida */
+                                border: '#DCDCD4',     /* Bordes sutiles de separación */
+                                charcoal: '#242A24',   /* Texto principal de alto contraste */
+                                muted: '#5E685E'       /* Texto secundario */
+                            }
                         }
                     }
                 }
-            }
-        };
+            };
+        }
     </script>
 
     <!-- Librería de escaneo de códigos de barras (EAN-13, EAN-8, UPC, CODE-128) -->
@@ -55,24 +57,29 @@
 
     <style>
         /* Estilos base y soporte de Safe Area en iPhone */
-        body {
+        html, body {
+            min-height: 100dvh;
             background-color: #EBEBE5;
             color: #242A24;
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
             -webkit-tap-highlight-color: transparent;
-            padding-bottom: calc(164px + env(safe-area-inset-bottom));
+            overflow-x: hidden;
+        }
+
+        body {
+            padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 124px);
         }
 
         .ios-header {
-            padding-top: max(12px, env(safe-area-inset-top));
+            padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
         }
 
         .ios-bottom-nav {
-            padding-bottom: max(6px, env(safe-area-inset-bottom));
+            padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6px);
         }
 
         .summary-bar-offset {
-            bottom: calc(66px + max(6px, env(safe-area-inset-bottom)));
+            bottom: calc(env(safe-area-inset-bottom, 0px) + 62px);
         }
 
         .tabular-nums {
@@ -110,6 +117,20 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+
+        /* Respaldo de colores y utilidades Zeas Cosmetics si el CDN de Tailwind no ha cargado */
+        .bg-zeas-sage { background-color: #677E62; }
+        .hover\:bg-zeas-sageDark:hover { background-color: #546850; }
+        .bg-zeas-sageSoft { background-color: #E3EAE1; }
+        .hover\:bg-zeas-sageMist:hover { background-color: #F2F5F1; }
+        .bg-zeas-cream { background-color: #EBEBE5; }
+        .hover\:bg-zeas-creamDark:hover { background-color: #DFDFD7; }
+        .border-zeas-border { border-color: #DCDCD4; }
+        .text-zeas-charcoal { color: #242A24; }
+        .text-zeas-muted { color: #5E685E; }
+        .text-zeas-sage { color: #677E62; }
+        .text-zeas-sageDark { color: #546850; }
+        .font-logo { font-family: "Cormorant Garamond", Georgia, serif; }
     </style>
 </head>
 <body class="font-sans text-zeas-charcoal antialiased selection:bg-zeas-sageSoft">
@@ -117,11 +138,11 @@
     <!-- ===================================================================== -->
     <!-- CABECERA PRINCIPAL: LOGOTIPO ZEAS COSMETICS + ACCIÓN DE VACIADO       -->
     <!-- ===================================================================== -->
-    <header class="ios-header sticky top-0 z-30 bg-zeas-sage text-white px-3.5 pb-3 shadow-sm border-b border-zeas-sageDark/40 rounded-b-2xl">
-        <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+    <header class="ios-header sticky top-0 z-30 bg-zeas-sage text-white px-3.5 pb-2.5 shadow-sm border-b border-zeas-sageDark/40 rounded-b-2xl">
+        <div class="max-w-lg mx-auto flex items-center justify-between gap-2 min-h-[42px]">
             <!-- Lockup de marca con isotipo SVG y únicamente "Zeas Cosmetics" en Cormorant Garamond italic -->
             <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-white/12 border border-white/20 flex items-center justify-center shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
                     <!-- Isotipo orgánico de contornos anidados basado en Zeas Clinic -->
                     <svg class="w-7 h-7 text-zeas-cream" viewBox="0 0 110 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                         <path d="M26 14 C56 11, 95 36, 93 69 C91 91, 65 93, 47 73 C31 55, 11 33, 14 21 C16 16, 20 14.5, 26 14 Z"
@@ -132,7 +153,7 @@
                               stroke="currentColor" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </div>
-                <h1 class="font-logo italic text-[26px] font-bold tracking-tight leading-none text-white truncate">
+                <h1 class="font-logo italic text-[25px] font-bold tracking-tight leading-none text-white truncate">
                     Zeas Cosmetics
                 </h1>
             </div>
@@ -143,9 +164,9 @@
                 type="button"
                 onclick="openClearCalculatorModal()"
                 aria-label="Vaciar calculadora"
-                class="h-9 px-2.5 rounded-xl bg-white/12 hover:bg-white/20 active:scale-95 border border-white/15 flex items-center gap-1.5 text-zeas-cream shrink-0 transition"
+                class="h-8 px-2.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 border border-white/20 flex items-center gap-1.5 text-white shrink-0 transition"
             >
-                <i class="ph-bold ph-trash text-sm"></i>
+                <i class="ph-bold ph-trash text-xs"></i>
                 <span class="text-xs font-semibold">Vaciar</span>
             </button>
         </div>
@@ -285,26 +306,26 @@
     <!-- BARRA RESUMEN INFERIOR FIJA SOBRE LA NAVEGACIÓN (SOLO EN CALCULADORA)  -->
     <!-- ===================================================================== -->
     <div id="calc-summary-bar" class="summary-bar-offset fixed inset-x-0 z-30 px-3 pointer-events-none">
-        <div class="max-w-lg mx-auto pointer-events-auto bg-white/95 backdrop-blur-md border border-zeas-sage/35 rounded-2xl px-3.5 py-2.5 shadow-lg flex items-center justify-between gap-2.5">
+        <div class="max-w-lg mx-auto pointer-events-auto bg-white/95 backdrop-blur-md border border-zeas-sage/35 rounded-2xl px-3 py-2 shadow-md flex items-center justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] font-bold text-zeas-charcoal leading-tight">
+                <p class="text-[11px] font-bold text-zeas-charcoal leading-tight truncate">
                     Total de productos seleccionados
                 </p>
-                <p class="text-[11px] font-medium text-zeas-muted leading-tight mt-0.5 tabular-nums">
+                <p class="text-[10.5px] font-medium text-zeas-muted leading-tight mt-0.5 tabular-nums">
                     <span id="summary-selected-products" class="text-zeas-sage font-bold">0</span> productos · <span id="summary-units-count" class="text-zeas-charcoal font-semibold">0</span> uds
                 </p>
             </div>
 
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-1.5 shrink-0">
                 <button
                     type="button"
                     onclick="openClearCalculatorModal()"
-                    class="px-2.5 py-1.5 rounded-xl bg-zeas-cream hover:bg-zeas-creamDark text-zeas-charcoal text-[11px] font-semibold border border-zeas-border transition"
+                    class="px-2.5 py-1 rounded-xl bg-zeas-cream hover:bg-zeas-creamDark text-zeas-charcoal text-[11px] font-semibold border border-zeas-border transition"
                 >
                     Limpiar
                 </button>
                 <div class="pl-2 border-l border-zeas-border text-right">
-                    <span id="summary-total-euros" class="text-lg font-extrabold text-zeas-sage tracking-tight tabular-nums">
+                    <span id="summary-total-euros" class="text-base font-extrabold text-zeas-sage tracking-tight tabular-nums">
                         0,00 €
                     </span>
                 </div>
@@ -315,16 +336,16 @@
     <!-- ===================================================================== -->
     <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA: "CALCULADORA" Y "CATÁLOGO"        -->
     <!-- ===================================================================== -->
-    <nav class="ios-bottom-nav fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-zeas-border shadow-[0_-4px_16px_rgba(36,42,36,0.06)]">
-        <div class="max-w-lg mx-auto grid grid-cols-2 h-16">
+    <nav class="ios-bottom-nav fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-zeas-border shadow-[0_-2px_12px_rgba(36,42,36,0.06)]">
+        <div class="max-w-lg mx-auto grid grid-cols-2 h-14">
             <button
                 id="nav-tab-calc"
                 type="button"
                 onclick="switchMainView('calc')"
                 class="flex flex-col items-center justify-center gap-0.5 text-zeas-sage font-bold border-r border-zeas-cream transition"
             >
-                <i class="ph-fill ph-calculator text-xl"></i>
-                <span class="text-[11px]">Calculadora</span>
+                <i class="ph-fill ph-calculator text-lg"></i>
+                <span class="text-[10.5px] leading-none">Calculadora</span>
             </button>
 
             <button
@@ -333,8 +354,8 @@
                 onclick="switchMainView('catalog')"
                 class="flex flex-col items-center justify-center gap-0.5 text-zeas-muted font-medium transition"
             >
-                <i class="ph ph-books text-xl"></i>
-                <span class="text-[11px]">Catálogo</span>
+                <i class="ph ph-books text-lg"></i>
+                <span class="text-[10.5px] leading-none">Catálogo</span>
             </button>
         </div>
     </nav>
@@ -828,13 +849,13 @@
                 catalogView.classList.add('hidden');
                 summaryBar.classList.remove('hidden');
                 headerClearBtn.classList.remove('invisible');
-                document.body.style.paddingBottom = 'calc(164px + env(safe-area-inset-bottom))';
+                document.body.style.paddingBottom = 'calc(env(safe-area-inset-bottom, 0px) + 124px)';
 
                 calcTab.className = 'flex flex-col items-center justify-center gap-0.5 text-zeas-sage font-bold border-r border-zeas-cream transition';
-                calcTab.querySelector('i').className = 'ph-fill ph-calculator text-xl';
+                calcTab.querySelector('i').className = 'ph-fill ph-calculator text-lg';
 
                 catalogTab.className = 'flex flex-col items-center justify-center gap-0.5 text-zeas-muted font-medium transition';
-                catalogTab.querySelector('i').className = 'ph ph-books text-xl';
+                catalogTab.querySelector('i').className = 'ph ph-books text-lg';
 
                 renderCalculatorView();
             } else {
@@ -842,13 +863,13 @@
                 catalogView.classList.remove('hidden');
                 summaryBar.classList.add('hidden');
                 headerClearBtn.classList.add('invisible');
-                document.body.style.paddingBottom = 'calc(92px + env(safe-area-inset-bottom))';
+                document.body.style.paddingBottom = 'calc(env(safe-area-inset-bottom, 0px) + 74px)';
 
                 catalogTab.className = 'flex flex-col items-center justify-center gap-0.5 text-zeas-sage font-bold transition';
-                catalogTab.querySelector('i').className = 'ph-fill ph-books text-xl';
+                catalogTab.querySelector('i').className = 'ph-fill ph-books text-lg';
 
                 calcTab.className = 'flex flex-col items-center justify-center gap-0.5 text-zeas-muted font-medium border-r border-zeas-cream transition';
-                calcTab.querySelector('i').className = 'ph ph-calculator text-xl';
+                calcTab.querySelector('i').className = 'ph ph-calculator text-lg';
 
                 renderCatalogView();
             }
