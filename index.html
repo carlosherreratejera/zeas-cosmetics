@@ -12,15 +12,15 @@
     <meta name="theme-color" content="#677E62">
     <link id="apple-touch-icon-link" rel="apple-touch-icon" href="">
 
-    <!-- Fuente Cormorant Garamond cargada exclusivamente para el logotipo "Zeas Cosmetics" -->
+    <!-- Fuente Cormorant Garamond cargada EXCLUSIVAMENTE para el logotipo "Zeas Cosmetics" -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600;1,700&display=swap" rel="stylesheet">
 
-    <!-- Iconos Phosphor para interfaz limpia tipo iOS -->
+    <!-- Iconos Phosphor para interfaz limpia estilo iOS -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
-    <!-- Tailwind CSS configurado con la paleta corporativa Zeas Cosmetics (#677E62 y #EBEBE5) -->
+    <!-- Tailwind CSS con protección segura ante carga diferida -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         if (typeof window.tailwind !== 'undefined') {
@@ -29,18 +29,18 @@
                     extend: {
                         fontFamily: {
                             logo: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-                            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Inter"', 'sans-serif'],
+                            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Segoe UI"', 'Roboto', 'sans-serif'],
                         },
                         colors: {
                             zeas: {
                                 sage: '#677E62',       /* Color primario corporativo */
-                                sageDark: '#546850',   /* Tono oscuro para hover y énfasis */
-                                sageSoft: '#E3EAE1',   /* Tinte suave en verde salvia */
+                                sageDark: '#4E634A',   /* Verde profundo para énfasis */
+                                sageSoft: '#E4E9E2',   /* Tinte suave verde salvia */
                                 sageMist: '#F2F5F1',   /* Fondo sutil de interacción */
-                                cream: '#EBEBE5',      /* Color secundario / fondo alabastro */
+                                cream: '#EBEBE5',      /* Fondo secundario alabastro */
                                 creamDark: '#DFDFD7',  /* Superficie secundaria cálida */
-                                border: '#DCDCD4',     /* Bordes sutiles de separación */
-                                charcoal: '#242A24',   /* Texto principal de alto contraste */
+                                border: '#DCDCD4',     /* Bordes limpios */
+                                charcoal: '#242A24',   /* Texto principal */
                                 muted: '#5E685E'       /* Texto secundario */
                             }
                         }
@@ -50,18 +50,37 @@
         }
     </script>
 
-    <!-- Librería de escaneo de códigos de barras (EAN-13, EAN-8, UPC, CODE-128) -->
-    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <!-- Motor ZXing UMD especializado en códigos 1D (EAN-13, EAN-8, UPC, CODE-128) -->
+    <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
     <!-- Librería SheetJS para importar y exportar archivos Excel (.xlsx, .xls, .csv) -->
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
     <style>
-        /* Estilos base y soporte de Safe Area en iPhone */
+        /* =====================================================================
+           ESTILOS PUROS Y VARIABLES CORPORATIVAS ZEAS COSMETICS
+           ===================================================================== */
+        :root {
+            --zeas-sage: #677E62;
+            --zeas-sage-dark: #4E634A;
+            --zeas-sage-soft: #E4E9E2;
+            --zeas-sage-mist: #F2F5F1;
+            --zeas-cream: #EBEBE5;
+            --zeas-cream-dark: #DFDFD7;
+            --zeas-border: #DCDCD4;
+            --zeas-charcoal: #242A24;
+            --zeas-muted: #5E685E;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         html, body {
             min-height: 100dvh;
-            background-color: #EBEBE5;
-            color: #242A24;
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+            margin: 0;
+            background-color: var(--zeas-cream);
+            color: var(--zeas-charcoal);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
             -webkit-tap-highlight-color: transparent;
             overflow-x: hidden;
         }
@@ -70,8 +89,9 @@
             padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 124px);
         }
 
+        /* Ajustes exactos de Safe Area para PWA en iPhone */
         .ios-header {
-            padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
+            padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
         }
 
         .ios-bottom-nav {
@@ -86,29 +106,33 @@
             font-variant-numeric: tabular-nums;
         }
 
-        /* Ajustes visuales del visor html5-qrcode */
-        #scanner-reader video {
-            border-radius: 1rem !important;
-            object-fit: cover !important;
+        /* Tipografía Cormorant Garamond restringida ÚNICAMENTE al logo */
+        .zeas-logo-title {
+            font-family: "Cormorant Garamond", Georgia, serif !important;
+            font-style: italic;
         }
 
-        #scanner-reader__dashboard_section_csr,
-        #scanner-reader__status_span {
-            display: none !important;
-        }
-
-        /* Línea de escaneo animada */
+        /* Animación de barrido láser horizontal en el lector EAN */
         @keyframes laserSweep {
-            0% { top: 16%; opacity: 0.45; }
-            50% { top: 82%; opacity: 1; }
-            100% { top: 16%; opacity: 0.45; }
+            0% { top: 20%; opacity: 0.45; }
+            50% { top: 78%; opacity: 1; }
+            100% { top: 20%; opacity: 0.45; }
         }
 
         .laser-line {
-            animation: laserSweep 1.9s ease-in-out infinite;
+            animation: laserSweep 1.6s ease-in-out infinite;
         }
 
-        /* Ocultar barra de desplazamiento en píldoras horizontales */
+        /* Visor de vídeo HD con soporte de zoom fluido centrado */
+        #scanner-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform-origin: center center;
+            transition: transform 0.18s ease-out;
+        }
+
+        /* Ocultar barra de scroll en filtros horizontales */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -118,10 +142,10 @@
             scrollbar-width: none;
         }
 
-        /* Respaldo de colores y utilidades Zeas Cosmetics si el CDN de Tailwind no ha cargado */
+        /* Respaldo CSS completo para clases de marca */
         .bg-zeas-sage { background-color: #677E62; }
-        .hover\:bg-zeas-sageDark:hover { background-color: #546850; }
-        .bg-zeas-sageSoft { background-color: #E3EAE1; }
+        .hover\:bg-zeas-sageDark:hover { background-color: #4E634A; }
+        .bg-zeas-sageSoft { background-color: #E4E9E2; }
         .hover\:bg-zeas-sageMist:hover { background-color: #F2F5F1; }
         .bg-zeas-cream { background-color: #EBEBE5; }
         .hover\:bg-zeas-creamDark:hover { background-color: #DFDFD7; }
@@ -129,21 +153,19 @@
         .text-zeas-charcoal { color: #242A24; }
         .text-zeas-muted { color: #5E685E; }
         .text-zeas-sage { color: #677E62; }
-        .text-zeas-sageDark { color: #546850; }
-        .font-logo { font-family: "Cormorant Garamond", Georgia, serif; }
+        .text-zeas-sageDark { color: #4E634A; }
     </style>
 </head>
-<body class="font-sans text-zeas-charcoal antialiased selection:bg-zeas-sageSoft">
+<body class="antialiased selection:bg-zeas-sageSoft">
 
     <!-- ===================================================================== -->
-    <!-- CABECERA PRINCIPAL: LOGOTIPO ZEAS COSMETICS + ACCIÓN DE VACIADO       -->
+    <!-- CABECERA PRINCIPAL: ISOTIPO VECTORIAL + "Zeas Cosmetics" + VACIAR     -->
     <!-- ===================================================================== -->
-    <header class="ios-header sticky top-0 z-30 bg-zeas-sage text-white px-3.5 pb-2.5 shadow-sm border-b border-zeas-sageDark/40 rounded-b-2xl">
+    <header class="ios-header sticky top-0 z-30 bg-zeas-sage text-white px-3.5 pb-2.5 shadow-sm border-b border-black/10 rounded-b-2xl">
         <div class="max-w-lg mx-auto flex items-center justify-between gap-2 min-h-[42px]">
-            <!-- Lockup de marca con isotipo SVG y únicamente "Zeas Cosmetics" en Cormorant Garamond italic -->
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-                    <!-- Isotipo orgánico de contornos anidados basado en Zeas Clinic -->
+                    <!-- Isotipo orgánico de contornos anidados Zeas Clinic -->
                     <svg class="w-7 h-7 text-zeas-cream" viewBox="0 0 110 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                         <path d="M26 14 C56 11, 95 36, 93 69 C91 91, 65 93, 47 73 C31 55, 11 33, 14 21 C16 16, 20 14.5, 26 14 Z"
                               stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -153,7 +175,7 @@
                               stroke="currentColor" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </div>
-                <h1 class="font-logo italic text-[25px] font-bold tracking-tight leading-none text-white truncate">
+                <h1 class="zeas-logo-title text-[25px] font-bold tracking-tight leading-none text-white truncate">
                     Zeas Cosmetics
                 </h1>
             </div>
@@ -182,12 +204,12 @@
         <!-- ================================================================= -->
         <section id="view-calculator" class="space-y-2.5">
 
-            <!-- Acciones principales: "Escanear código" y "+ Añadir del catálogo" -->
+            <!-- Botones de acción: Escanear código y Añadir del catálogo -->
             <div class="grid grid-cols-1 gap-2">
                 <button
                     type="button"
                     onclick="openBarcodeScanner()"
-                    class="w-full bg-zeas-sage hover:bg-zeas-sageDark active:scale-[0.99] text-white rounded-2xl py-3 px-4 flex items-center justify-center gap-2.5 shadow-sm border border-zeas-sageDark/30 transition"
+                    class="w-full bg-zeas-sage hover:bg-zeas-sageDark active:scale-[0.99] text-white rounded-2xl py-3 px-4 flex items-center justify-center gap-2.5 shadow-sm border border-black/10 transition"
                 >
                     <span class="w-8 h-8 rounded-lg bg-zeas-cream text-zeas-sage flex items-center justify-center shrink-0">
                         <i class="ph-bold ph-barcode text-xl"></i>
@@ -215,18 +237,16 @@
                 </span>
             </div>
 
-            <!-- Listado compacto por líneas horizontales -->
-            <div id="calc-rows-list" class="space-y-1.5">
-                <!-- Filas renderizadas dinámicamente -->
-            </div>
+            <!-- Filas compactas de productos -->
+            <div id="calc-rows-list" class="space-y-1.5"></div>
         </section>
 
         <!-- ================================================================= -->
-        <!-- VISTA 2: CATÁLOGO (100% SOLO LECTURA + IMPORTAR/EXPORTAR EXCEL)    -->
+        <!-- VISTA 2: CATÁLOGO (100% SOLO LECTURA + EXCEL)                     -->
         <!-- ================================================================= -->
         <section id="view-catalog" class="hidden space-y-3 pb-6">
 
-            <!-- Barra de acciones Excel: Importar Excel y Exportar Excel -->
+            <!-- Acciones Excel: Importar y Exportar -->
             <div class="bg-white rounded-2xl p-3 border border-zeas-border shadow-2xs space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
                     <div>
@@ -243,7 +263,6 @@
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">
-                    <!-- Importar archivo Excel (.xlsx, .xls, .csv) -->
                     <label class="bg-zeas-sage hover:bg-zeas-sageDark active:scale-[0.98] text-white font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs transition">
                         <i class="ph-bold ph-file-arrow-up text-base"></i>
                         <span>Importar Excel</span>
@@ -256,7 +275,6 @@
                         >
                     </label>
 
-                    <!-- Exportar catálogo actual a .xlsx -->
                     <button
                         type="button"
                         onclick="exportCatalogToExcel()"
@@ -289,21 +307,17 @@
                 </button>
             </div>
 
-            <!-- Píldoras de filtro por las 4 secciones + Todas -->
-            <div id="catalog-section-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-                <!-- Píldoras generadas por JS -->
-            </div>
+            <!-- Píldoras de filtro por las 4 secciones -->
+            <div id="catalog-section-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
 
-            <!-- Contenedor de productos agrupados por las 4 secciones clínicas -->
-            <div id="catalog-grouped-container" class="space-y-3.5">
-                <!-- Secciones renderizadas por JS -->
-            </div>
+            <!-- Productos agrupados por sección clínica -->
+            <div id="catalog-grouped-container" class="space-y-3.5"></div>
         </section>
 
     </main>
 
     <!-- ===================================================================== -->
-    <!-- BARRA RESUMEN INFERIOR FIJA SOBRE LA NAVEGACIÓN (SOLO EN CALCULADORA)  -->
+    <!-- BARRA RESUMEN INFERIOR FIJA SOBRE LA NAVEGACIÓN (EN CALCULADORA)      -->
     <!-- ===================================================================== -->
     <div id="calc-summary-bar" class="summary-bar-offset fixed inset-x-0 z-30 px-3 pointer-events-none">
         <div class="max-w-lg mx-auto pointer-events-auto bg-white/95 backdrop-blur-md border border-zeas-sage/35 rounded-2xl px-3 py-2 shadow-md flex items-center justify-between gap-2">
@@ -334,7 +348,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA: "CALCULADORA" Y "CATÁLOGO"        -->
+    <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA: CALCULADORA Y CATÁLOGO             -->
     <!-- ===================================================================== -->
     <nav class="ios-bottom-nav fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-zeas-border shadow-[0_-2px_12px_rgba(36,42,36,0.06)]">
         <div class="max-w-lg mx-auto grid grid-cols-2 h-14">
@@ -361,9 +375,9 @@
     </nav>
 
     <!-- ===================================================================== -->
-    <!-- MODAL SELECTOR "+ AÑADIR DEL CATÁLOGO" (CHECK ✓ + 4 SECCIONES)      -->
+    <!-- MODAL SELECTOR "+ AÑADIR DEL CATÁLOGO" (SOLO CHECK ✓)                 -->
     <!-- ===================================================================== -->
-    <div id="modal-catalog-selector" class="hidden fixed inset-0 z-50 bg-zeas-charcoal/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modal-catalog-selector" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-zeas-cream w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 shadow-2xl max-h-[85vh] flex flex-col space-y-2.5 border border-zeas-border">
             <div class="flex items-center justify-between px-0.5">
                 <div>
@@ -380,7 +394,7 @@
                 </button>
             </div>
 
-            <!-- Buscador rápido dentro del selector -->
+            <!-- Buscador rápido en el modal -->
             <div class="relative">
                 <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zeas-muted text-sm"></i>
                 <input
@@ -392,62 +406,140 @@
                 >
             </div>
 
-            <!-- Píldoras de las 4 secciones en el selector -->
-            <div id="sheet-section-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-                <!-- Renderizado por JS -->
-            </div>
+            <!-- Píldoras de sección (Todos + 4 secciones) -->
+            <div id="sheet-section-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
 
-            <!-- Lista de productos únicamente con check (✓) a la derecha -->
-            <div id="sheet-products-list" class="overflow-y-auto bg-white rounded-2xl border border-zeas-border divide-y divide-zeas-cream flex-1 px-2.5">
-                <!-- Renderizado por JS -->
-            </div>
+            <!-- Lista de productos con check verde a la derecha -->
+            <div id="sheet-products-list" class="overflow-y-auto bg-white rounded-2xl border border-zeas-border divide-y divide-zeas-cream flex-1 px-2.5"></div>
         </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL ESCÁNER DE CÓDIGO DE BARRAS + ENTRADA MANUAL / SIMULACIÓN      -->
+    <!-- MODAL ESCÁNER HD OPTIMIZADO PARA iPHONE (ZOOM + LENTES + FOTO MACRO)   -->
     <!-- ===================================================================== -->
-    <div id="modal-barcode-scanner" class="hidden fixed inset-0 z-50 bg-zeas-charcoal/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-zeas-cream w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 shadow-2xl space-y-3 border border-zeas-border">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h3 class="text-base font-bold text-zeas-charcoal leading-tight">Escanear código de barras</h3>
-                    <p class="text-[11px] text-zeas-muted mt-0.5">Enfoca el código EAN del envase con la cámara</p>
+    <div id="modal-barcode-scanner" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-zeas-cream w-full max-w-md rounded-t-3xl sm:rounded-3xl p-3.5 shadow-2xl space-y-2.5 border border-zeas-border max-h-[94vh] overflow-y-auto">
+            <!-- Cabecera del escáner + botones de lente y linterna -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <h3 class="text-base font-bold text-zeas-charcoal leading-tight">Escanear código EAN</h3>
+                    <p id="scanner-status-label" class="text-[11px] text-zeas-muted mt-0.5 truncate">
+                        Iniciando cámara trasera en alta definición...
+                    </p>
                 </div>
-                <button
-                    type="button"
-                    onclick="closeBarcodeScanner()"
-                    aria-label="Cerrar escáner"
-                    class="w-8 h-8 rounded-full bg-white border border-zeas-border text-zeas-charcoal flex items-center justify-center"
-                >
-                    <i class="ph-bold ph-x text-sm"></i>
-                </button>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <!-- Selector rápido de lente trasera (si el iPhone expone varias cámaras) -->
+                    <button
+                        id="btn-switch-lens"
+                        type="button"
+                        onclick="cycleRearCameraLens()"
+                        title="Cambiar lente trasera"
+                        class="hidden h-8 px-2.5 rounded-full bg-white border border-zeas-border text-zeas-charcoal text-[11px] font-semibold items-center gap-1 active:scale-95 transition"
+                    >
+                        <i class="ph-bold ph-camera-rotate text-xs text-zeas-sage"></i>
+                        <span id="lens-index-label">Lente 1</span>
+                    </button>
+
+                    <!-- Botón de flash / linterna cuando el hardware lo soporta -->
+                    <button
+                        id="btn-toggle-torch"
+                        type="button"
+                        onclick="toggleScannerTorch()"
+                        aria-label="Activar linterna"
+                        class="hidden w-8 h-8 rounded-full bg-white border border-zeas-border text-zeas-charcoal items-center justify-center active:scale-95 transition"
+                    >
+                        <i class="ph-bold ph-flashlight text-sm"></i>
+                    </button>
+
+                    <!-- Cerrar escáner -->
+                    <button
+                        type="button"
+                        onclick="closeBarcodeScanner()"
+                        aria-label="Cerrar escáner"
+                        class="w-8 h-8 rounded-full bg-white border border-zeas-border text-zeas-charcoal flex items-center justify-center active:scale-95 transition"
+                    >
+                        <i class="ph-bold ph-x text-sm"></i>
+                    </button>
+                </div>
             </div>
 
-            <!-- Visor de cámara -->
-            <div class="relative rounded-2xl overflow-hidden bg-zeas-charcoal min-h-[210px] flex items-center justify-center border-2 border-zeas-sage">
-                <div id="scanner-reader" class="w-full"></div>
-                <div id="scanner-guide-overlay" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-4">
-                    <div class="relative w-4/5 h-24 border-2 border-zeas-cream/80 rounded-xl">
-                        <div class="laser-line absolute left-2 right-2 h-0.5 bg-[#B2CFA9] shadow-[0_0_10px_#B2CFA9]"></div>
+            <!-- Visor HD 16:9 recortado con guía rectangular horizontal 1D y presets de Zoom -->
+            <div class="relative rounded-2xl overflow-hidden bg-[#181C18] h-[220px] flex items-center justify-center border-2 border-zeas-sage">
+                <video
+                    id="scanner-video"
+                    autoplay
+                    playsinline
+                    muted
+                ></video>
+
+                <!-- Máscara oscura alrededor de la franja horizontal de lectura 1D -->
+                <div id="scanner-guide-overlay" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                    <div class="relative w-[84%] h-[96px] border-2 border-zeas-cream/95 rounded-xl shadow-[0_0_0_999px_rgba(0,0,0,0.38)]">
+                        <!-- Esquinas reforzadas -->
+                        <span class="absolute -top-0.5 -left-0.5 w-4 h-4 border-t-4 border-l-4 border-[#B9D8B1] rounded-tl-lg"></span>
+                        <span class="absolute -top-0.5 -right-0.5 w-4 h-4 border-t-4 border-r-4 border-[#B9D8B1] rounded-tr-lg"></span>
+                        <span class="absolute -bottom-0.5 -left-0.5 w-4 h-4 border-b-4 border-l-4 border-[#B9D8B1] rounded-bl-lg"></span>
+                        <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 border-b-4 border-r-4 border-[#B9D8B1] rounded-br-lg"></span>
+                        <!-- Línea láser horizontal -->
+                        <div class="laser-line absolute left-2.5 right-2.5 h-0.5 bg-[#B9D8B1] shadow-[0_0_10px_#B9D8B1]"></div>
                     </div>
                 </div>
-                <p id="scanner-fallback-msg" class="hidden text-xs text-zeas-cream/90 text-center px-6">
-                    Cámara no disponible en este entorno. Puedes introducir o simular un código EAN debajo.
+
+                <!-- Botonera de Zoom (1x, 1.5x, 2x, 2.5x) flotante en la base del visor -->
+                <div id="scanner-zoom-bar" class="absolute bottom-2.5 inset-x-0 flex items-center justify-center gap-1.5 z-10 px-3">
+                    <button type="button" onclick="setScannerZoom(1)" data-zoom="1" class="zoom-pill px-2.5 py-1 rounded-full text-[11px] font-bold bg-black/55 text-white border border-white/20 backdrop-blur-xs transition">
+                        1x
+                    </button>
+                    <button type="button" onclick="setScannerZoom(1.5)" data-zoom="1.5" class="zoom-pill px-2.5 py-1 rounded-full text-[11px] font-bold bg-zeas-sage text-white border border-white/40 shadow-sm backdrop-blur-xs transition">
+                        1.5x
+                    </button>
+                    <button type="button" onclick="setScannerZoom(2)" data-zoom="2" class="zoom-pill px-2.5 py-1 rounded-full text-[11px] font-bold bg-black/55 text-white border border-white/20 backdrop-blur-xs transition">
+                        2x
+                    </button>
+                    <button type="button" onclick="setScannerZoom(2.5)" data-zoom="2.5" class="zoom-pill px-2.5 py-1 rounded-full text-[11px] font-bold bg-black/55 text-white border border-white/20 backdrop-blur-xs transition">
+                        2.5x
+                    </button>
+                </div>
+
+                <!-- Mensaje cuando la cámara en vivo no está disponible -->
+                <p id="scanner-fallback-msg" class="hidden text-xs text-zeas-cream/95 text-center px-6 z-10">
+                    Cámara en vivo no disponible aquí. Usa "Foto Macro / Nítida" o escribe el código EAN debajo.
                 </p>
             </div>
 
-            <!-- Entrada manual o simulación de código EAN -->
-            <form onsubmit="handleManualBarcodeSubmit(event)" class="space-y-1.5">
-                <label for="manual-barcode-field" class="block text-[11px] font-semibold text-zeas-muted">
-                    Introducir o simular código EAN (ej. 8412345610011):
+            <!-- Consejo de enfoque específico para lentes de iPhone -->
+            <div class="bg-white/90 border border-zeas-border rounded-xl px-2.5 py-2 flex items-start gap-2">
+                <i class="ph-fill ph-info text-zeas-sage text-sm shrink-0 mt-0.5"></i>
+                <p class="text-[11px] text-zeas-charcoal leading-snug">
+                    <span class="font-bold">Consejo iPhone:</span> separa el envase <span class="font-semibold">15-20 cm</span> y usa zoom <span class="font-semibold">1.5x o 2x</span> para enfocar nítido.
+                </p>
+            </div>
+
+            <!-- Opción instantánea: Foto Macro nativa de iOS para botes pequeños o curvos -->
+            <div class="flex items-center gap-2">
+                <label class="w-full bg-white hover:bg-zeas-sageMist active:scale-[0.99] border border-zeas-sage/50 text-zeas-sageDark rounded-xl py-2 px-3 flex items-center justify-center gap-2 cursor-pointer shadow-2xs transition">
+                    <i class="ph-bold ph-camera text-base text-zeas-sage"></i>
+                    <span class="text-xs font-bold">Foto Macro / Nítida (Cámara iPhone)</span>
+                    <input
+                        id="native-macro-photo-input"
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        onchange="handleNativeMacroPhoto(event)"
+                        class="hidden"
+                    >
                 </label>
+            </div>
+
+            <!-- Entrada manual numérica de respaldo -->
+            <form onsubmit="handleManualBarcodeSubmit(event)" class="pt-0.5">
                 <div class="flex gap-2">
                     <input
                         id="manual-barcode-field"
                         type="text"
                         inputmode="numeric"
-                        placeholder="Código de barras EAN..."
+                        placeholder="O escribe el código EAN manualmente..."
                         class="flex-1 bg-white border border-zeas-border rounded-xl px-3 py-2 text-xs font-mono text-zeas-charcoal focus:outline-none focus:ring-2 focus:ring-zeas-sage"
                     >
                     <button
@@ -462,9 +554,9 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL DE CONFIRMACIÓN PARA LIMPIAR / VACIAR CALCULADORA              -->
+    <!-- MODAL DE CONFIRMACIÓN PARA LIMPIAR CALCULADORA                        -->
     <!-- ===================================================================== -->
-    <div id="modal-clear-confirm" class="hidden fixed inset-0 z-50 bg-zeas-charcoal/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="modal-clear-confirm" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl text-center space-y-3.5 border border-zeas-border">
             <div class="w-11 h-11 rounded-2xl bg-zeas-sageSoft text-zeas-sage flex items-center justify-center mx-auto">
                 <i class="ph-bold ph-trash text-xl"></i>
@@ -495,8 +587,8 @@
     <!-- ===================================================================== -->
     <!-- NOTIFICACIÓN FLOTANTE (TOAST)                                         -->
     <!-- ===================================================================== -->
-    <div id="toast-notification" class="pointer-events-none opacity-0 transition-all duration-300 fixed top-16 inset-x-4 max-w-sm mx-auto z-50 bg-zeas-charcoal/95 text-zeas-cream text-xs font-medium px-3.5 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 border border-white/10">
-        <i id="toast-icon" class="ph-fill ph-check-circle text-[#B2CFA9] text-base shrink-0"></i>
+    <div id="toast-notification" class="pointer-events-none opacity-0 transition-all duration-300 fixed top-16 inset-x-4 max-w-sm mx-auto z-50 bg-[#242A24]/95 text-zeas-cream text-xs font-medium px-3.5 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 border border-white/10">
+        <i id="toast-icon" class="ph-fill ph-check-circle text-[#B9D8B1] text-base shrink-0"></i>
         <span id="toast-message">Listo</span>
     </div>
 
@@ -509,7 +601,7 @@
             CART: 'zeas_cosmetics_v4_cart'
         };
 
-        // Las 4 secciones clínicas exactas
+        // Las 4 secciones clínicas oficiales
         const CLINICAL_SECTIONS = [
             'Grasa/Acné',
             'Manchas',
@@ -517,7 +609,7 @@
             'Rosácea'
         ];
 
-        // Etiquetas suaves coherentes con la paleta #677E62 y #EBEBE5
+        // Insignias suaves por sección clínica
         const SECTION_BADGES = {
             'Grasa/Acné': 'bg-zeas-sageSoft text-zeas-sageDark border-zeas-sage/30',
             'Manchas': 'bg-[#F3EFE2] text-[#735E32] border-[#E2D8BE]',
@@ -525,95 +617,107 @@
             'Rosácea': 'bg-[#F3E9E7] text-[#7D4D47] border-[#E3CECA]'
         };
 
-        // Catálogo inicial repartido entre las 4 secciones con códigos EAN-13 numéricos
+        // Catálogo inicial con 12 productos clínicos de muestra repartidos en las 4 secciones
         const INITIAL_CATALOG = [
             {
                 id: 'zc_ga_01',
                 section: 'Grasa/Acné',
                 barcode: '8412345610011',
                 name: 'Gel Limpiador Purificante Salicílico 2%',
-                price: 26.50
+                price: 26.50,
+                stock: 12
             },
             {
                 id: 'zc_ga_02',
                 section: 'Grasa/Acné',
                 barcode: '8412345610028',
                 name: 'Sérum Seborregulador Niacinamida 10% Zinc',
-                price: 38.00
+                price: 38.00,
+                stock: 9
             },
             {
                 id: 'zc_ga_03',
                 section: 'Grasa/Acné',
                 barcode: '8412345610035',
                 name: 'Fotoprotector Fluido Oil-Free SPF50+',
-                price: 34.90
+                price: 34.90,
+                stock: 15
             },
             {
                 id: 'zc_ma_01',
                 section: 'Manchas',
                 barcode: '8412345620010',
                 name: 'Sérum Despigmentante Tranexámico y Kójico',
-                price: 58.00
+                price: 58.00,
+                stock: 8
             },
             {
                 id: 'zc_ma_02',
                 section: 'Manchas',
                 barcode: '8412345620027',
                 name: 'Concentrado Antioxidante Vitamina C 15%',
-                price: 52.00
+                price: 52.00,
+                stock: 10
             },
             {
                 id: 'zc_ma_03',
                 section: 'Manchas',
                 barcode: '8412345620034',
                 name: 'Fotoprotector Mineral Antimanchas Color SPF50+',
-                price: 37.50
+                price: 37.50,
+                stock: 11
             },
             {
                 id: 'zc_ar_01',
                 section: 'Arrugas',
                 barcode: '8412345630019',
                 name: 'Sérum Retinol Microencapsulado Renovador 0.5%',
-                price: 64.00
+                price: 64.00,
+                stock: 7
             },
             {
                 id: 'zc_ar_02',
                 section: 'Arrugas',
                 barcode: '8412345630026',
                 name: 'Contorno de Ojos Péptidos Reafirmantes',
-                price: 46.50
+                price: 46.50,
+                stock: 6
             },
             {
                 id: 'zc_ar_03',
                 section: 'Arrugas',
                 barcode: '8412345630033',
                 name: 'Crema Redensificante Hialurónico Reticulado',
-                price: 59.90
+                price: 59.90,
+                stock: 8
             },
             {
                 id: 'zc_ro_01',
                 section: 'Rosácea',
                 barcode: '8412345640018',
                 name: 'Emulsión Calmante Antirrojeces Azelaico 15%',
-                price: 42.00
+                price: 42.00,
+                stock: 9
             },
             {
                 id: 'zc_ro_02',
                 section: 'Rosácea',
                 barcode: '8412345640025',
                 name: 'Bálsamo Reparador Barrera Cutánea Post-Láser',
-                price: 39.90
+                price: 39.90,
+                stock: 14
             },
             {
                 id: 'zc_ro_03',
                 section: 'Rosácea',
                 barcode: '8412345640032',
                 name: 'Limpiador Sindet Dermatológico Piel Sensible',
-                price: 24.50
+                price: 24.50,
+                stock: 10
             }
         ];
 
-        // Estado inicial en calculadora (incluyendo 1 producto recomendado a 0 uds)
+        // Estado inicial de ejemplo en la calculadora (incluye 1 recomendado a 0 uds)
         const INITIAL_CART = [
             { productId: 'zc_ga_02', qty: 1, checked: true },
             { productId: 'zc_ar_01', qty: 0, checked: false },
@@ -624,16 +728,39 @@
             currentView: 'calc',
             catalog: [],
             cart: [],
-            catalogSectionFilter: 'Todas',
-            sheetSectionFilter: 'Todas'
+            catalogSectionFilter: 'Todos',
+            sheetSectionFilter: 'Todos'
         };
 
-        let html5QrScanner = null;
-        let isScannerRunning = false;
-        let lastScanTimestamp = 0;
+        // =====================================================================
+        // ESTADO DEL MOTOR DE ESCANEO HD PARA iPHONE
+        // =====================================================================
+        let scannerState = {
+            stream: null,
+            videoTrack: null,
+            isActive: false,
+            scanLoopTimer: null,
+            zoomLevel: 1.5,            // 1.5x por defecto para mantener el bote a 15-20 cm en foco nítido
+            hardwareZoomSupported: false,
+            hardwareZoomMin: 1,
+            hardwareZoomMax: 1,
+            torchSupported: false,
+            torchEnabled: false,
+            rearDevices: [],
+            currentRearIndex: 0,
+            framePassCounter: 0,
+            candidateCode: '',
+            candidateHits: 0,
+            lastAcceptedCode: '',
+            lastAcceptedTime: 0,
+            zxingReader: null,
+            nativeDetector: null,
+            cropCanvas: null,
+            cropCtx: null
+        };
 
         /**
-         * Genera el icono para pantalla de inicio de iPhone (#677E62 con isotipo en #EBEBE5).
+         * Genera dinámicamente el icono Apple Touch en #677E62 y #EBEBE5
          */
         function buildAppleTouchIcon() {
             try {
@@ -673,7 +800,7 @@
             } catch (e) {}
         }
 
-        // Formateo español en euros: 0,00 €
+        // Formateo español en euros
         function formatEuros(amount) {
             return Number(amount || 0).toLocaleString('es-ES', {
                 minimumFractionDigits: 2,
@@ -681,7 +808,7 @@
             }) + ' €';
         }
 
-        // Normalización de texto sin tildes
+        // Normalización de texto sin tildes para búsquedas y cabeceras Excel
         function normalizeText(value) {
             return String(value || '')
                 .trim()
@@ -701,16 +828,20 @@
                 .replace(/'/g, '&#039;');
         }
 
-        // Limpieza de códigos numéricos de barras procedentes de Excel o teclado
+        // Limpieza de códigos de barras procedentes de Excel o escáner (sin espacios ni .0)
         function sanitizeBarcode(rawCode) {
             if (rawCode === null || rawCode === undefined) return '';
             if (typeof rawCode === 'number') {
+                if (!isFinite(rawCode)) return '';
                 return Math.trunc(rawCode).toString();
             }
-            return String(rawCode).trim().replace(/\.0$/, '');
+            return String(rawCode)
+                .trim()
+                .replace(/\s+/g, '')
+                .replace(/\.0+$/, '');
         }
 
-        // Mapea nombres de sección o pestaña a las 4 secciones clínicas
+        // Resuelve la sección clínica a una de las 4 categorías oficiales
         function resolveClinicalSection(rawSection) {
             const trimmed = String(rawSection || '').trim();
             if (!trimmed) return 'Grasa/Acné';
@@ -746,9 +877,15 @@
             return [...CLINICAL_SECTIONS, ...extraSections];
         }
 
-        // Sonido suave al detectar un código
+        // Confirmación acústica y vibración háptica al capturar un código
         let audioCtx = null;
-        function playScanTone() {
+        function triggerScanFeedback() {
+            try {
+                if (navigator.vibrate) {
+                    navigator.vibrate(35);
+                }
+            } catch (e) {}
+
             try {
                 if (!audioCtx) {
                     const AudioCtor = window.AudioContext || window.webkitAudioContext;
@@ -760,7 +897,7 @@
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
                 osc.type = 'sine';
-                osc.frequency.setValueAtTime(1046.5, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(1080, audioCtx.currentTime);
                 gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
                 gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
                 osc.connect(gain);
@@ -770,7 +907,7 @@
             } catch (e) {}
         }
 
-        // Avisos flotantes no intrusivos
+        // Notificación Toast superior
         let toastTimeout = null;
         function showToast(message, type = 'success') {
             const toast = document.getElementById('toast-notification');
@@ -783,7 +920,7 @@
             } else if (type === 'error') {
                 icon.className = 'ph-fill ph-x-circle text-rose-300 text-base shrink-0';
             } else {
-                icon.className = 'ph-fill ph-check-circle text-[#B2CFA9] text-base shrink-0';
+                icon.className = 'ph-fill ph-check-circle text-[#B9D8B1] text-base shrink-0';
             }
 
             toast.classList.remove('opacity-0');
@@ -793,7 +930,7 @@
             toastTimeout = setTimeout(() => {
                 toast.classList.remove('opacity-100');
                 toast.classList.add('opacity-0');
-            }, 3200);
+            }, 3400);
         }
 
         // =====================================================================
@@ -803,7 +940,10 @@
             try {
                 const rawCatalog = localStorage.getItem(STORAGE_KEYS.CATALOG);
                 if (rawCatalog) {
-                    state.catalog = JSON.parse(rawCatalog);
+                    const parsed = JSON.parse(rawCatalog);
+                    state.catalog = Array.isArray(parsed) && parsed.length > 0
+                        ? parsed
+                        : JSON.parse(JSON.stringify(INITIAL_CATALOG));
                 } else {
                     state.catalog = JSON.parse(JSON.stringify(INITIAL_CATALOG));
                     saveCatalog();
@@ -831,7 +971,7 @@
         }
 
         // =====================================================================
-        // NAVEGACIÓN ENTRE LAS 2 PESTAÑAS FIJAS: "CALCULADORA" Y "CATÁLOGO"
+        // NAVEGACIÓN ENTRE LAS 2 PESTAÑAS FIJAS: CALCULADORA Y CATÁLOGO
         // =====================================================================
         function switchMainView(viewName) {
             state.currentView = viewName;
@@ -876,7 +1016,7 @@
         }
 
         // =====================================================================
-        // VISTA 1: CALCULADORA COMPACTA POR LÍNEAS
+        // VISTA 1: CALCULADORA COMPACTA POR LÍNEAS (SOPORTE DE 0 UNIDADES)
         // =====================================================================
         function getProductById(productId) {
             return state.catalog.find(p => p.id === productId);
@@ -998,7 +1138,7 @@
 
                 return `
                     <div class="rounded-xl border px-2 py-2 flex items-center gap-1.5 transition ${cardClass}">
-                        <!-- Check izquierdo compacto (20px) -->
+                        <!-- Check izquierdo compacto -->
                         <button
                             type="button"
                             onclick="toggleCalculatorCheck('${product.id}')"
@@ -1008,7 +1148,7 @@
                             <i class="ph-bold ph-check text-[11px]"></i>
                         </button>
 
-                        <!-- Nombre del producto con máximo ancho útil y precio unitario -->
+                        <!-- Nombre del producto con máximo ancho horizontal -->
                         <div
                             onclick="toggleCalculatorCheck('${product.id}')"
                             class="min-w-0 flex-1 pr-0.5 cursor-pointer"
@@ -1021,7 +1161,7 @@
                             </p>
                         </div>
 
-                        <!-- Controles - y + circulares compactos (26px) -->
+                        <!-- Botones circulares compactos de 26px -->
                         <div class="flex items-center gap-1 shrink-0">
                             <button
                                 type="button"
@@ -1047,7 +1187,7 @@
                             </button>
                         </div>
 
-                        <!-- Subtotal compacto a la derecha + botón de eliminar fila -->
+                        <!-- Subtotal + papelera por fila -->
                         <div class="pl-1.5 ml-0.5 border-l border-zeas-border flex items-center gap-1 shrink-0">
                             <span class="text-[12px] min-w-[54px] text-right tabular-nums ${subtotalClass}">
                                 ${formatEuros(subtotal)}
@@ -1093,11 +1233,11 @@
         }
 
         // =====================================================================
-        // MODAL SELECTOR "+ AÑADIR DEL CATÁLOGO" (CHECK ✓ + 4 SECCIONES)
+        // MODAL SELECTOR "+ AÑADIR DEL CATÁLOGO" (CHECK ✓)
         // =====================================================================
         function openCatalogSelectorSheet() {
             document.getElementById('sheet-search-input').value = '';
-            state.sheetSectionFilter = 'Todas';
+            state.sheetSectionFilter = 'Todos';
             document.getElementById('modal-catalog-selector').classList.remove('hidden');
             renderSelectorPills();
             renderCatalogSelectorList();
@@ -1115,10 +1255,10 @@
 
         function renderSelectorPills() {
             const container = document.getElementById('sheet-section-pills');
-            const sections = ['Todas', ...getAvailableSections()];
+            const sections = ['Todos', ...getAvailableSections()];
 
             container.innerHTML = sections.map(sec => {
-                const count = sec === 'Todas'
+                const count = sec === 'Todos'
                     ? state.catalog.length
                     : state.catalog.filter(p => p.section === sec).length;
 
@@ -1162,7 +1302,7 @@
             const listEl = document.getElementById('sheet-products-list');
 
             const filtered = state.catalog.filter(product => {
-                if (state.sheetSectionFilter !== 'Todas' && product.section !== state.sheetSectionFilter) {
+                if (state.sheetSectionFilter !== 'Todos' && product.section !== state.sheetSectionFilter) {
                     return false;
                 }
                 if (!query) return true;
@@ -1214,66 +1354,628 @@
         }
 
         // =====================================================================
-        // ESCÁNER DE CÓDIGOS DE BARRAS (CÁMARA + ENTRADA MANUAL / SIMULACIÓN)
+        // MOTOR DE ESCANEO HD 1D OPTIMIZADO PARA iOS SAFARI (ZXing + Zoom + Macro)
         // =====================================================================
-        function supportedBarcodeFormats() {
-            if (typeof Html5QrcodeSupportedFormats === 'undefined') return undefined;
-            return [
-                Html5QrcodeSupportedFormats.EAN_13,
-                Html5QrcodeSupportedFormats.EAN_8,
-                Html5QrcodeSupportedFormats.UPC_A,
-                Html5QrcodeSupportedFormats.UPC_E,
-                Html5QrcodeSupportedFormats.CODE_128
-            ];
-        }
 
-        async function openBarcodeScanner() {
-            document.getElementById('manual-barcode-field').value = '';
-            document.getElementById('scanner-fallback-msg').classList.add('hidden');
-            document.getElementById('scanner-guide-overlay').classList.remove('hidden');
-            document.getElementById('modal-barcode-scanner').classList.remove('hidden');
+        /**
+         * Inicializa los decodificadores 1D (ZXing con TRY_HARDER + BarcodeDetector nativo si existe)
+         */
+        function ensureBarcodeDecoders() {
+            if (!scannerState.cropCanvas) {
+                scannerState.cropCanvas = document.createElement('canvas');
+                scannerState.cropCtx = scannerState.cropCanvas.getContext('2d', { willReadFrequently: true });
+            }
 
-            try {
-                if (!html5QrScanner) {
-                    html5QrScanner = new Html5Qrcode('scanner-reader', {
-                        formatsToSupport: supportedBarcodeFormats(),
-                        verbose: false
+            // Decodificador ZXing restringido exclusivamente a códigos 1D comerciales
+            if (!scannerState.zxingReader && typeof ZXing !== 'undefined') {
+                try {
+                    const hints = new Map();
+                    const formats = [
+                        ZXing.BarcodeFormat.EAN_13,
+                        ZXing.BarcodeFormat.EAN_8,
+                        ZXing.BarcodeFormat.UPC_A,
+                        ZXing.BarcodeFormat.UPC_E,
+                        ZXing.BarcodeFormat.CODE_128,
+                        ZXing.BarcodeFormat.CODE_39
+                    ];
+                    hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, formats);
+                    hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+
+                    const reader = new ZXing.MultiFormatReader();
+                    reader.setHints(hints);
+                    scannerState.zxingReader = reader;
+                } catch (e) {}
+            }
+
+            // Soporte adicional con BarcodeDetector nativo del navegador si está disponible
+            if (!scannerState.nativeDetector && 'BarcodeDetector' in window) {
+                try {
+                    scannerState.nativeDetector = new window.BarcodeDetector({
+                        formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39']
                     });
-                }
-
-                await html5QrScanner.start(
-                    { facingMode: 'environment' },
-                    {
-                        fps: 12,
-                        qrbox: { width: 240, height: 105 },
-                        aspectRatio: 1.5
-                    },
-                    (decodedText) => {
-                        const now = Date.now();
-                        if (now - lastScanTimestamp < 1400) return;
-                        lastScanTimestamp = now;
-
-                        playScanTone();
-                        handleBarcodeLookup(decodedText.trim());
-                    },
-                    () => {}
-                );
-                isScannerRunning = true;
-            } catch (err) {
-                isScannerRunning = false;
-                document.getElementById('scanner-guide-overlay').classList.add('hidden');
-                document.getElementById('scanner-fallback-msg').classList.remove('hidden');
+                } catch (e) {}
             }
         }
 
-        async function closeBarcodeScanner() {
+        /**
+         * Valida dígito de control oficial GS1 para EAN-13, EAN-8 y UPC-A evitando lecturas falsas en botes curvos
+         */
+        function isValidGs1Checksum(digits) {
+            if (!/^\d+$/.test(digits)) return false;
+            const len = digits.length;
+            if (len !== 13 && len !== 8 && len !== 12) return true;
+
+            let sum = 0;
+            for (let i = 0; i < len - 1; i++) {
+                const num = parseInt(digits[i], 10);
+                // Desde la derecha (antes del dígito control), posiciones impares multiplican x3
+                const posFromRight = (len - 1) - i;
+                sum += (posFromRight % 2 === 1) ? num * 3 : num;
+            }
+            const expectedCheck = (10 - (sum % 10)) % 10;
+            return expectedCheck === parseInt(digits[len - 1], 10);
+        }
+
+        /**
+         * Comprueba si un código leído es válido y consistente
+         */
+        function isPlausibleCosmeticBarcode(code) {
+            const clean = sanitizeBarcode(code);
+            if (!clean || clean.length < 6 || clean.length > 24) return false;
+
+            // Si coincide exactamente con un código del catálogo cargado, aceptación directa
+            const existsInCatalog = state.catalog.some(
+                p => sanitizeBarcode(p.barcode).toLowerCase() === clean.toLowerCase()
+            );
+            if (existsInCatalog) return true;
+
+            // Si es numérico EAN-8 / UPC-A / EAN-13, verificar checksum GS1
+            if (/^\d{8}$|^\d{12}$|^\d{13}$/.test(clean)) {
+                return isValidGs1Checksum(clean);
+            }
+
+            // CODE-128 / CODE-39 alfanumérico limpio
+            return /^[A-Za-z0-9\-_.]{6,22}$/.test(clean);
+        }
+
+        /**
+         * Decodifica un canvas dado usando ZXing MultiFormatReader con realce opcional de contraste
+         */
+        function decodeCanvasWithZXing(canvas, boostContrast) {
+            if (!scannerState.zxingReader || typeof ZXing === 'undefined') return null;
+
             try {
-                if (html5QrScanner && isScannerRunning) {
-                    await html5QrScanner.stop();
+                const width = canvas.width;
+                const height = canvas.height;
+                if (width < 40 || height < 20) return null;
+
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                const imgData = ctx.getImageData(0, 0, width, height);
+                const rgba = imgData.data;
+                const len = width * height;
+                const luminances = new Uint8ClampedArray(len);
+
+                if (!boostContrast) {
+                    for (let i = 0, j = 0; i < len; i++, j += 4) {
+                        luminances[i] = (rgba[j] * 306 + rgba[j + 1] * 601 + rgba[j + 2] * 117) >> 10;
+                    }
+                } else {
+                    // Pase con estiramiento de contraste local para etiquetas brillantes o serums curvos
+                    let minL = 255;
+                    let maxL = 0;
+                    for (let i = 0, j = 0; i < len; i++, j += 4) {
+                        const l = (rgba[j] * 306 + rgba[j + 1] * 601 + rgba[j + 2] * 117) >> 10;
+                        luminances[i] = l;
+                        if (l < minL) minL = l;
+                        if (l > maxL) maxL = l;
+                    }
+                    const range = Math.max(25, maxL - minL);
+                    for (let i = 0; i < len; i++) {
+                        let stretched = ((luminances[i] - minL) * 255) / range;
+                        // Ligera curva S para separar barras finas del fondo blanco/crema
+                        stretched = stretched < 128
+                            ? (stretched * stretched) / 128
+                            : 255 - ((255 - stretched) * (255 - stretched)) / 128;
+                        luminances[i] = stretched < 0 ? 0 : (stretched > 255 ? 255 : stretched);
+                    }
+                }
+
+                const source = new ZXing.PlanarYUVLuminanceSource(
+                    luminances,
+                    width,
+                    height,
+                    0,
+                    0,
+                    width,
+                    height,
+                    false
+                );
+
+                // Alternar HybridBinarizer (mejor en sombras suaves) y GlobalHistogramBinarizer (rápido en reflejos)
+                const binarizer = boostContrast
+                    ? new ZXing.GlobalHistogramBinarizer(source)
+                    : new ZXing.HybridBinarizer(source);
+
+                const bitmap = new ZXing.BinaryBitmap(binarizer);
+                const result = scannerState.zxingReader.decodeWithState(bitmap);
+                return result ? sanitizeBarcode(result.getText()) : null;
+            } catch (err) {
+                return null;
+            } finally {
+                try {
+                    scannerState.zxingReader.reset();
+                } catch (e) {}
+            }
+        }
+
+        /**
+         * Actualiza los botones visuales de Zoom (1x, 1.5x, 2x, 2.5x) y aplica zoom óptico/digital
+         */
+        async function setScannerZoom(level) {
+            scannerState.zoomLevel = Number(level) || 1.5;
+
+            // Actualizar estado activo de las píldoras
+            document.querySelectorAll('.zoom-pill').forEach(btn => {
+                const btnZoom = Number(btn.getAttribute('data-zoom'));
+                if (Math.abs(btnZoom - scannerState.zoomLevel) < 0.05) {
+                    btn.className = 'zoom-pill px-2.5 py-1 rounded-full text-[11px] font-bold bg-zeas-sage text-white border border-white/50 shadow-sm backdrop-blur-xs transition';
+                } else {
+                    btn.className = 'zoom-pill px-2.5 py-1 rounded-full text-[11px] font-bold bg-black/55 text-white border border-white/20 backdrop-blur-xs transition';
+                }
+            });
+
+            const videoEl = document.getElementById('scanner-video');
+            if (!videoEl) return;
+
+            // Si Safari iOS soporta zoom de hardware en el track de vídeo, aplicarlo y dejar CSS a 1x
+            if (scannerState.videoTrack && scannerState.hardwareZoomSupported) {
+                try {
+                    const clamped = Math.min(
+                        scannerState.hardwareZoomMax,
+                        Math.max(scannerState.hardwareZoomMin, scannerState.zoomLevel)
+                    );
+                    await scannerState.videoTrack.applyConstraints({
+                        advanced: [{ zoom: clamped }]
+                    });
+                    // Si el hardware cubre todo el zoom pedido, no hace falta escalar por CSS; si no, completar
+                    const residualScale = scannerState.zoomLevel / clamped;
+                    videoEl.style.transform = residualScale > 1.03 ? `scale(${residualScale.toFixed(2)})` : 'scale(1)';
+                    return;
+                } catch (e) {}
+            }
+
+            // Respaldo universal en iOS: zoom visual nítido sobre stream 1080p + recorte central equivalente
+            videoEl.style.transform = `scale(${scannerState.zoomLevel})`;
+        }
+
+        /**
+         * Detecta cámaras traseras disponibles para permitir alternar lente (ej. Principal vs Ultra Gran Angular/Macro)
+         */
+        async function refreshRearCameraList(activeDeviceId) {
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoInputs = devices.filter(d => d.kind === 'videoinput');
+
+                // Filtrar cámaras traseras por etiqueta (tras conceder permiso, iOS devuelve etiquetas reales)
+                const rearCams = videoInputs.filter(d => {
+                    const lbl = (d.label || '').toLowerCase();
+                    return (
+                        lbl.includes('back') ||
+                        lbl.includes('trasera') ||
+                        lbl.includes('rear') ||
+                        lbl.includes('environment') ||
+                        lbl.includes('ultra') ||
+                        lbl.includes('tele')
+                    );
+                });
+
+                scannerState.rearDevices = rearCams.length > 1 ? rearCams : [];
+                const switchBtn = document.getElementById('btn-switch-lens');
+                const lensLabel = document.getElementById('lens-index-label');
+
+                if (scannerState.rearDevices.length > 1) {
+                    const idx = scannerState.rearDevices.findIndex(d => d.deviceId === activeDeviceId);
+                    if (idx >= 0) scannerState.currentRearIndex = idx;
+                    lensLabel.textContent = `Lente ${scannerState.currentRearIndex + 1}/${scannerState.rearDevices.length}`;
+                    switchBtn.classList.remove('hidden');
+                    switchBtn.classList.add('flex');
+                } else {
+                    switchBtn.classList.add('hidden');
+                    switchBtn.classList.remove('flex');
                 }
             } catch (e) {}
-            isScannerRunning = false;
+        }
+
+        /**
+         * Cambia entre las lentes traseras detectadas en el iPhone
+         */
+        async function cycleRearCameraLens() {
+            if (scannerState.rearDevices.length < 2) return;
+            scannerState.currentRearIndex = (scannerState.currentRearIndex + 1) % scannerState.rearDevices.length;
+            const targetDevice = scannerState.rearDevices[scannerState.currentRearIndex];
+            await startCameraStream(targetDevice.deviceId);
+        }
+
+        /**
+         * Activa o desactiva el flash / linterna cuando el dispositivo lo permite
+         */
+        async function toggleScannerTorch() {
+            if (!scannerState.videoTrack || !scannerState.torchSupported) return;
+            try {
+                scannerState.torchEnabled = !scannerState.torchEnabled;
+                await scannerState.videoTrack.applyConstraints({
+                    advanced: [{ torch: scannerState.torchEnabled }]
+                });
+                const btn = document.getElementById('btn-toggle-torch');
+                if (scannerState.torchEnabled) {
+                    btn.className = 'w-8 h-8 rounded-full bg-amber-400 border border-amber-500 text-zeas-charcoal flex items-center justify-center active:scale-95 transition';
+                } else {
+                    btn.className = 'w-8 h-8 rounded-full bg-white border border-zeas-border text-zeas-charcoal flex items-center justify-center active:scale-95 transition';
+                }
+            } catch (e) {
+                scannerState.torchEnabled = false;
+            }
+        }
+
+        /**
+         * Detiene limpiamente el stream de vídeo y el bucle de lectura
+         */
+        function stopCameraStream() {
+            scannerState.isActive = false;
+            if (scannerState.scanLoopTimer) {
+                clearTimeout(scannerState.scanLoopTimer);
+                scannerState.scanLoopTimer = null;
+            }
+            if (scannerState.stream) {
+                scannerState.stream.getTracks().forEach(t => {
+                    try { t.stop(); } catch (e) {}
+                });
+                scannerState.stream = null;
+            }
+            scannerState.videoTrack = null;
+            scannerState.torchEnabled = false;
+            const videoEl = document.getElementById('scanner-video');
+            if (videoEl) {
+                videoEl.srcObject = null;
+            }
+        }
+
+        /**
+         * Abre el flujo de cámara trasera pidiendo 1080p HD (con fallback a 720p y básico)
+         */
+        async function startCameraStream(specificDeviceId = null) {
+            stopCameraStream();
+            ensureBarcodeDecoders();
+
+            const statusLabel = document.getElementById('scanner-status-label');
+            const fallbackMsg = document.getElementById('scanner-fallback-msg');
+            const guideOverlay = document.getElementById('scanner-guide-overlay');
+            const zoomBar = document.getElementById('scanner-zoom-bar');
+            const torchBtn = document.getElementById('btn-toggle-torch');
+            const videoEl = document.getElementById('scanner-video');
+
+            fallbackMsg.classList.add('hidden');
+            guideOverlay.classList.remove('hidden');
+            zoomBar.classList.remove('hidden');
+            statusLabel.textContent = 'Activando cámara HD...';
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                guideOverlay.classList.add('hidden');
+                zoomBar.classList.add('hidden');
+                fallbackMsg.classList.remove('hidden');
+                statusLabel.textContent = 'Usa Foto Macro o entrada manual';
+                return;
+            }
+
+            const baseFacing = specificDeviceId
+                ? { deviceId: { exact: specificDeviceId } }
+                : { facingMode: { ideal: 'environment' } };
+
+            // Cascada de resoluciones: 1080p Full HD -> 720p HD -> estándar trasera
+            const constraintsList = [
+                {
+                    audio: false,
+                    video: {
+                        ...baseFacing,
+                        width: { ideal: 1920 },
+                        height: { ideal: 1080 }
+                    }
+                },
+                {
+                    audio: false,
+                    video: {
+                        ...baseFacing,
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    }
+                },
+                {
+                    audio: false,
+                    video: specificDeviceId
+                        ? { deviceId: { exact: specificDeviceId } }
+                        : { facingMode: 'environment' }
+                }
+            ];
+
+            let stream = null;
+            for (const constraints of constraintsList) {
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia(constraints);
+                    if (stream) break;
+                } catch (err) {}
+            }
+
+            if (!stream) {
+                guideOverlay.classList.add('hidden');
+                zoomBar.classList.add('hidden');
+                fallbackMsg.classList.remove('hidden');
+                statusLabel.textContent = 'Sin acceso a cámara en vivo · Usa Foto Macro';
+                return;
+            }
+
+            scannerState.stream = stream;
+            const track = stream.getVideoTracks()[0];
+            scannerState.videoTrack = track;
+
+            // Inspeccionar capacidades de hardware en iOS Safari (enfoque continuo, zoom, linterna)
+            scannerState.hardwareZoomSupported = false;
+            scannerState.torchSupported = false;
+
+            try {
+                const caps = typeof track.getCapabilities === 'function' ? track.getCapabilities() : {};
+                const settings = typeof track.getSettings === 'function' ? track.getSettings() : {};
+
+                if (caps.focusMode && Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
+                    track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+                }
+
+                if (caps.zoom && typeof caps.zoom.max === 'number' && caps.zoom.max > 1.05) {
+                    scannerState.hardwareZoomSupported = true;
+                    scannerState.hardwareZoomMin = caps.zoom.min || 1;
+                    scannerState.hardwareZoomMax = caps.zoom.max;
+                }
+
+                if (caps.torch) {
+                    scannerState.torchSupported = true;
+                    torchBtn.classList.remove('hidden');
+                    torchBtn.classList.add('flex');
+                    torchBtn.className = 'w-8 h-8 rounded-full bg-white border border-zeas-border text-zeas-charcoal flex items-center justify-center active:scale-95 transition';
+                } else {
+                    torchBtn.classList.add('hidden');
+                    torchBtn.classList.remove('flex');
+                }
+
+                await refreshRearCameraList(settings.deviceId || specificDeviceId);
+            } catch (e) {}
+
+            videoEl.srcObject = stream;
+            try {
+                await videoEl.play();
+            } catch (e) {}
+
+            // Aplicar zoom inicial recomendado 1.5x para enfoque cómodo a 15-20 cm
+            await setScannerZoom(scannerState.zoomLevel || 1.5);
+
+            const trackSettings = typeof track.getSettings === 'function' ? track.getSettings() : {};
+            const resTag = trackSettings.height ? `${trackSettings.height}p` : 'HD';
+            statusLabel.textContent = `Escaneando EAN en vivo (${resTag}) · Mantén a 15-20 cm`;
+
+            scannerState.isActive = true;
+            scannerState.candidateCode = '';
+            scannerState.candidateHits = 0;
+            scheduleNextFrameScan();
+        }
+
+        /**
+         * Bucle de decodificación (~14 fps) recortando únicamente la banda central horizontal del código 1D
+         */
+        function scheduleNextFrameScan() {
+            if (!scannerState.isActive) return;
+            scannerState.scanLoopTimer = setTimeout(processLiveVideoFrame, 72);
+        }
+
+        async function processLiveVideoFrame() {
+            if (!scannerState.isActive) return;
+
+            const videoEl = document.getElementById('scanner-video');
+            if (!videoEl || videoEl.readyState < 2 || !videoEl.videoWidth || !videoEl.videoHeight) {
+                scheduleNextFrameScan();
+                return;
+            }
+
+            try {
+                const vw = videoEl.videoWidth;
+                const vh = videoEl.videoHeight;
+
+                // Calcular factor de recorte según zoom visual aplicado (si no fue absorbido por hardware)
+                const effectiveDigitalZoom = scannerState.hardwareZoomSupported
+                    ? Math.max(1, scannerState.zoomLevel / Math.min(scannerState.hardwareZoomMax, scannerState.zoomLevel))
+                    : scannerState.zoomLevel;
+
+                // Franja rectangular horizontal central adaptada a códigos de barras 1D
+                const cropW = Math.floor((vw * 0.84) / effectiveDigitalZoom);
+                const cropH = Math.floor((vh * 0.36) / effectiveDigitalZoom);
+                const sx = Math.max(0, Math.floor((vw - cropW) / 2));
+                const sy = Math.max(0, Math.floor((vh - cropH) / 2));
+
+                // Escalar a ancho óptimo de lectura (~960px máx) conservando nitidez de barras finas
+                const targetW = Math.min(960, cropW);
+                const targetH = Math.max(120, Math.floor((cropH * targetW) / cropW));
+
+                const canvas = scannerState.cropCanvas;
+                const ctx = scannerState.cropCtx;
+                canvas.width = targetW;
+                canvas.height = targetH;
+
+                ctx.drawImage(videoEl, sx, sy, cropW, cropH, 0, 0, targetW, targetH);
+
+                scannerState.framePassCounter += 1;
+                let detectedCode = null;
+
+                // 1) Probar detector nativo acelerado si el navegador lo incluye
+                if (scannerState.nativeDetector) {
+                    try {
+                        const barcodes = await scannerState.nativeDetector.detect(canvas);
+                        if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+                            detectedCode = sanitizeBarcode(barcodes[0].rawValue);
+                        }
+                    } catch (e) {}
+                }
+
+                // 2) Motor ZXing 1D alternando pase normal y pase de alto contraste
+                if (!detectedCode) {
+                    const useContrastBoost = (scannerState.framePassCounter % 2 === 0);
+                    detectedCode = decodeCanvasWithZXing(canvas, useContrastBoost);
+                }
+
+                if (detectedCode && isPlausibleCosmeticBarcode(detectedCode)) {
+                    const inCatalog = state.catalog.some(
+                        p => sanitizeBarcode(p.barcode).toLowerCase() === detectedCode.toLowerCase()
+                    );
+
+                    // Si el código está en el catálogo o tiene checksum EAN-13/EAN-8 exacto, respuesta inmediata;
+                    // para códigos CODE-128 genéricos exige 2 lecturas iguales seguidas para evitar errores
+                    if (inCatalog || /^\d{8}$|^\d{12}$|^\d{13}$/.test(detectedCode)) {
+                        onValidBarcodeCaptured(detectedCode);
+                        return;
+                    } else {
+                        if (scannerState.candidateCode === detectedCode) {
+                            scannerState.candidateHits += 1;
+                        } else {
+                            scannerState.candidateCode = detectedCode;
+                            scannerState.candidateHits = 1;
+                        }
+                        if (scannerState.candidateHits >= 2) {
+                            onValidBarcodeCaptured(detectedCode);
+                            return;
+                        }
+                    }
+                }
+            } catch (err) {}
+
+            scheduleNextFrameScan();
+        }
+
+        /**
+         * Gestiona una captura confirmada con debounce de 1.4s para evitar lecturas duplicadas involuntarias
+         */
+        async function onValidBarcodeCaptured(cleanCode) {
+            const now = Date.now();
+            if (
+                cleanCode === scannerState.lastAcceptedCode &&
+                now - scannerState.lastAcceptedTime < 1400
+            ) {
+                scheduleNextFrameScan();
+                return;
+            }
+
+            scannerState.lastAcceptedCode = cleanCode;
+            scannerState.lastAcceptedTime = now;
+
+            triggerScanFeedback();
+            await handleBarcodeLookup(cleanCode);
+        }
+
+        /**
+         * Abre la ventana modal del escáner HD
+         */
+        async function openBarcodeScanner() {
+            document.getElementById('manual-barcode-field').value = '';
+            document.getElementById('modal-barcode-scanner').classList.remove('hidden');
+            scannerState.zoomLevel = 1.5;
+            await startCameraStream();
+        }
+
+        /**
+         * Cierra la ventana modal del escáner y libera la cámara del iPhone
+         */
+        async function closeBarcodeScanner() {
+            stopCameraStream();
             document.getElementById('modal-barcode-scanner').classList.add('hidden');
+        }
+
+        /**
+         * Decodifica al instante una foto tomada con la Cámara nativa del iPhone (con Macro automático de Apple)
+         */
+        function handleNativeMacroPhoto(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            ensureBarcodeDecoders();
+            const statusLabel = document.getElementById('scanner-status-label');
+            statusLabel.textContent = 'Analizando foto de alta nitidez...';
+
+            const imgUrl = URL.createObjectURL(file);
+            const img = new Image();
+
+            img.onload = async () => {
+                try {
+                    const canvas = scannerState.cropCanvas;
+                    const ctx = scannerState.cropCtx;
+
+                    // Probar varios encuadres y escalas (imagen completa + recorte central macro + contraste)
+                    const attempts = [
+                        { cropRatioW: 1.0, cropRatioH: 1.0, boost: false },
+                        { cropRatioW: 1.0, cropRatioH: 1.0, boost: true },
+                        { cropRatioW: 0.78, cropRatioH: 0.45, boost: false },
+                        { cropRatioW: 0.78, cropRatioH: 0.45, boost: true },
+                        { cropRatioW: 0.55, cropRatioH: 0.32, boost: true }
+                    ];
+
+                    let foundCode = null;
+
+                    for (const attempt of attempts) {
+                        const sw = Math.floor(img.width * attempt.cropRatioW);
+                        const sh = Math.floor(img.height * attempt.cropRatioH);
+                        const sx = Math.floor((img.width - sw) / 2);
+                        const sy = Math.floor((img.height - sh) / 2);
+
+                        const maxDim = 1400;
+                        const scale = Math.min(1, maxDim / Math.max(sw, sh));
+                        canvas.width = Math.max(120, Math.floor(sw * scale));
+                        canvas.height = Math.max(80, Math.floor(sh * scale));
+
+                        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+
+                        if (scannerState.nativeDetector) {
+                            try {
+                                const res = await scannerState.nativeDetector.detect(canvas);
+                                if (res && res.length > 0 && res[0].rawValue) {
+                                    foundCode = sanitizeBarcode(res[0].rawValue);
+                                }
+                            } catch (e) {}
+                        }
+
+                        if (!foundCode) {
+                            foundCode = decodeCanvasWithZXing(canvas, attempt.boost);
+                        }
+
+                        if (foundCode) break;
+                    }
+
+                    URL.revokeObjectURL(imgUrl);
+
+                    if (foundCode) {
+                        triggerScanFeedback();
+                        await handleBarcodeLookup(foundCode);
+                    } else {
+                        statusLabel.textContent = 'No se detectó el código en la foto · Intenta centrar las barras';
+                        showToast('No se pudo leer el código en la foto. Acércalo con buena luz.', 'warning');
+                    }
+                } catch (err) {
+                    URL.revokeObjectURL(imgUrl);
+                    showToast('Error al procesar la foto', 'error');
+                }
+            };
+
+            img.onerror = () => {
+                URL.revokeObjectURL(imgUrl);
+                showToast('No se pudo abrir la imagen capturada', 'error');
+            };
+
+            img.src = imgUrl;
+            event.target.value = '';
         }
 
         function handleManualBarcodeSubmit(event) {
@@ -1283,10 +1985,13 @@
                 showToast('Introduce un código numérico de barras', 'warning');
                 return;
             }
-            playScanTone();
+            triggerScanFeedback();
             handleBarcodeLookup(rawCode);
         }
 
+        /**
+         * Busca el código EAN en el catálogo de solo lectura y lo añade a la calculadora
+         */
         async function handleBarcodeLookup(rawCode) {
             const cleanCode = sanitizeBarcode(rawCode);
             if (!cleanCode) return;
@@ -1301,7 +2006,7 @@
                 addScannedToCalculator(match.id);
                 showToast(`Añadido: ${match.name}`);
             } else {
-                showToast('Código no encontrado. Añádelo en tu Excel e impórtalo.', 'warning');
+                showToast(`Código ${cleanCode} no registrado. Añádelo en tu plantilla Excel.`, 'warning');
             }
         }
 
@@ -1320,14 +2025,14 @@
 
         function renderCatalogSectionPills() {
             const pillsEl = document.getElementById('catalog-section-pills');
-            const sections = ['Todas', ...getAvailableSections()];
+            const sections = ['Todos', ...getAvailableSections()];
 
             if (!sections.includes(state.catalogSectionFilter)) {
-                state.catalogSectionFilter = 'Todas';
+                state.catalogSectionFilter = 'Todos';
             }
 
             pillsEl.innerHTML = sections.map(sec => {
-                const count = sec === 'Todas'
+                const count = sec === 'Todos'
                     ? state.catalog.length
                     : state.catalog.filter(p => p.section === sec).length;
 
@@ -1368,7 +2073,7 @@
             const query = normalizeText(rawSearch);
 
             const matchingProducts = state.catalog.filter(product => {
-                if (state.catalogSectionFilter !== 'Todas' && product.section !== state.catalogSectionFilter) {
+                if (state.catalogSectionFilter !== 'Todos' && product.section !== state.catalogSectionFilter) {
                     return false;
                 }
                 if (!query) return true;
@@ -1388,7 +2093,7 @@
                 return;
             }
 
-            const sectionsToRender = state.catalogSectionFilter === 'Todas'
+            const sectionsToRender = state.catalogSectionFilter === 'Todos'
                 ? getAvailableSections()
                 : [state.catalogSectionFilter];
 
@@ -1412,6 +2117,11 @@
                         <div class="space-y-1.5">
                             ${items.map(product => {
                                 const codeLabel = product.barcode ? escapeHtml(product.barcode) : 'Sin código';
+                                const hasStock = product.stock !== undefined && product.stock !== null && product.stock !== '';
+                                const stockBadge = hasStock
+                                    ? `<span class="text-[10px] font-semibold text-zeas-muted bg-zeas-cream/80 px-1.5 py-0.5 rounded tabular-nums">Stock: ${escapeHtml(product.stock)}</span>`
+                                    : '';
+
                                 return `
                                     <div class="bg-white rounded-xl px-3 py-2.5 border border-zeas-border shadow-2xs flex items-center justify-between gap-2.5">
                                         <div class="min-w-0 flex-1">
@@ -1426,6 +2136,7 @@
                                                     <i class="ph-bold ph-barcode text-zeas-sage"></i>
                                                     ${codeLabel}
                                                 </span>
+                                                ${stockBadge}
                                             </div>
                                         </div>
                                         <div class="shrink-0 pl-2 border-l border-zeas-cream text-right">
@@ -1443,11 +2154,11 @@
         }
 
         // =====================================================================
-        // IMPORTACIÓN Y EXPORTACIÓN DE EXCEL (.xlsx, .xls, .csv)
+        // LECTOR INTELIGENTE DE EXCEL (ADAPTADO A Zeas_Cosmetics_Catalogo_Template-v3.xlsx)
         // =====================================================================
         function parsePrice(rawVal) {
             if (typeof rawVal === 'number') {
-                return isNaN(rawVal) ? null : Math.max(0, Math.round(rawVal * 100) / 100);
+                return isNaN(rawVal) || rawVal < 0 ? null : Math.round(rawVal * 100) / 100;
             }
             if (rawVal === null || rawVal === undefined) return null;
 
@@ -1477,20 +2188,147 @@
                 norm.includes('catalogo') ||
                 norm.includes('cosmetico') ||
                 norm.includes('producto') ||
+                norm.includes('resumen') ||
                 norm.includes('zeas');
 
             if (!genericName) {
                 return resolveClinicalSection(trimmed);
             }
-            return totalSheets > 1 ? resolveClinicalSection(trimmed) : '';
+            return totalSheets > 1 && !norm.includes('catalogo') && !norm.includes('resumen')
+                ? resolveClinicalSection(trimmed)
+                : '';
+        }
+
+        /**
+         * Detecta automáticamente en las primeras 15 filas dónde está la fila real de encabezados
+         * (por ejemplo, fila 4 en Zeas_Cosmetics_Catalogo_Template-v3.xlsx debajo del banner corporativo)
+         */
+        function extractProductsFromSheet(sheet, sheetName, totalSheets) {
+            // Ignorar pestañas de resumen estadístico si existieran en versiones previas
+            if (normalizeText(sheetName) === 'resumen') return [];
+
+            const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+            if (!matrix || matrix.length === 0) return [];
+
+            let headerRowIdx = -1;
+            let colMap = {
+                barcode: -1,
+                name: -1,
+                price: -1,
+                section: -1,
+                stock: -1
+            };
+
+            const maxScanRows = Math.min(15, matrix.length);
+            for (let r = 0; r < maxScanRows; r++) {
+                const row = matrix[r];
+                if (!Array.isArray(row)) continue;
+
+                let candidate = { barcode: -1, name: -1, price: -1, section: -1, stock: -1 };
+
+                row.forEach((cellVal, cIdx) => {
+                    const norm = normalizeText(cellVal).replace(/[_\-]/g, ' ');
+                    if (!norm) return;
+
+                    if (
+                        candidate.barcode === -1 &&
+                        (norm.includes('codigo') || norm.includes('barra') || norm.includes('ean') || norm.includes('barcode') || norm === 'ref')
+                    ) {
+                        candidate.barcode = cIdx;
+                    } else if (
+                        candidate.name === -1 &&
+                        (norm.includes('nombre') || norm.includes('producto') || norm.includes('cosmetico') || norm.includes('descripcion'))
+                    ) {
+                        candidate.name = cIdx;
+                    } else if (
+                        candidate.price === -1 &&
+                        (norm.includes('precio') || norm.includes('pvp') || norm.includes('importe') || norm.includes('euros') || String(cellVal).includes('€'))
+                    ) {
+                        candidate.price = cIdx;
+                    } else if (
+                        candidate.section === -1 &&
+                        (norm.includes('seccion') || norm.includes('categoria') || norm.includes('familia'))
+                    ) {
+                        candidate.section = cIdx;
+                    } else if (
+                        candidate.stock === -1 &&
+                        (norm.includes('cantidad') || norm.includes('stock') || norm.includes('inventario') || norm.includes('unidades'))
+                    ) {
+                        candidate.stock = cIdx;
+                    }
+                });
+
+                // Una fila es cabecera válida cuando identifica al menos Nombre y Precio
+                if (candidate.name !== -1 && candidate.price !== -1) {
+                    headerRowIdx = r;
+                    colMap = candidate;
+                    break;
+                }
+            }
+
+            if (headerRowIdx === -1) return [];
+
+            const tabSection = inferSectionFromTabName(sheetName, totalSheets);
+            const extracted = [];
+
+            for (let r = headerRowIdx + 1; r < matrix.length; r++) {
+                const row = matrix[r];
+                if (!Array.isArray(row)) continue;
+
+                const rawName = String(row[colMap.name] ?? '').trim();
+                const rawBarcode = colMap.barcode !== -1 ? sanitizeBarcode(row[colMap.barcode]) : '';
+                const rawPriceCell = row[colMap.price];
+
+                // Saltar filas vacías
+                if (!rawName && !rawBarcode && (rawPriceCell === '' || rawPriceCell === null || rawPriceCell === undefined)) {
+                    continue;
+                }
+
+                // Saltar filas de pie de tabla o resumen ("TOTAL", "PROMEDIO", "MEDIA", etc.)
+                const normName = normalizeText(rawName);
+                const normFirstCell = normalizeText(row[0] ?? '');
+                if (
+                    !rawName ||
+                    normName === 'total' ||
+                    normName.startsWith('total ') ||
+                    normName.includes('total catalogo') ||
+                    normName.startsWith('promedio') ||
+                    normFirstCell === 'total' ||
+                    normFirstCell.startsWith('total ')
+                ) {
+                    continue;
+                }
+
+                const priceVal = parsePrice(rawPriceCell);
+                if (priceVal === null) continue;
+
+                const rawSection = colMap.section !== -1 ? String(row[colMap.section] ?? '').trim() : '';
+                const finalSection = resolveClinicalSection(rawSection || tabSection || 'Grasa/Acné');
+
+                let stockVal = '';
+                if (colMap.stock !== -1 && row[colMap.stock] !== '' && row[colMap.stock] !== null && row[colMap.stock] !== undefined) {
+                    const parsedStock = Number(String(row[colMap.stock]).replace(',', '.'));
+                    stockVal = isNaN(parsedStock) ? String(row[colMap.stock]).trim() : Math.max(0, Math.trunc(parsedStock));
+                }
+
+                extracted.push({
+                    section: finalSection,
+                    barcode: rawBarcode,
+                    name: rawName,
+                    price: priceVal,
+                    stock: stockVal
+                });
+            }
+
+            return extracted;
         }
 
         function handleExcelImport(event) {
-            const file = event.target.files[0];
+            const file = event.target.files && event.target.files[0];
             if (!file) return;
 
             if (typeof XLSX === 'undefined') {
-                showToast('No se pudo cargar la librería de Excel', 'error');
+                showToast('No se pudo cargar el lector de Excel', 'error');
                 event.target.value = '';
                 return;
             }
@@ -1500,73 +2338,29 @@
                 try {
                     const data = new Uint8Array(e.target.result);
                     const workbook = XLSX.read(data, { type: 'array' });
-                    const sheetCount = workbook.SheetNames.length;
+                    const sheetNames = workbook.SheetNames;
+
+                    // Si existe la hoja maestra "Catalogo_Completo", darle prioridad para evitar duplicar con hojas auxiliares
+                    const masterSheetName = sheetNames.find(n => normalizeText(n).replace(/[_\-]/g, ' ').includes('catalogo completo'));
+                    const sheetsToProcess = masterSheetName ? [masterSheetName] : sheetNames;
+
                     const importedCatalog = [];
 
-                    workbook.SheetNames.forEach(sheetName => {
+                    sheetsToProcess.forEach(sheetName => {
                         const sheet = workbook.Sheets[sheetName];
-                        const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
-                        if (!rows || rows.length === 0) return;
+                        const items = extractProductsFromSheet(sheet, sheetName, sheetNames.length);
 
-                        const tabSection = inferSectionFromTabName(sheetName, sheetCount);
-
-                        rows.forEach((row, idx) => {
-                            let sectionVal = '';
-                            let barcodeVal = '';
-                            let nameVal = '';
-                            let priceVal = null;
-
-                            Object.keys(row).forEach(colKey => {
-                                const normCol = normalizeText(colKey).replace(/[_\-]/g, ' ');
-                                const cell = row[colKey];
-
-                                if (
-                                    normCol.includes('seccion') ||
-                                    normCol.includes('categoria') ||
-                                    normCol.includes('familia') ||
-                                    normCol.includes('tipo')
-                                ) {
-                                    if (!sectionVal) sectionVal = String(cell || '').trim();
-                                } else if (
-                                    normCol.includes('codigo') ||
-                                    normCol.includes('barra') ||
-                                    normCol.includes('ean') ||
-                                    normCol.includes('barcode') ||
-                                    normCol === 'ref' ||
-                                    normCol === 'referencia'
-                                ) {
-                                    if (!barcodeVal) barcodeVal = sanitizeBarcode(cell);
-                                } else if (
-                                    normCol.includes('nombre') ||
-                                    normCol.includes('producto') ||
-                                    normCol.includes('cosmetico') ||
-                                    normCol.includes('descripcion')
-                                ) {
-                                    if (!nameVal) nameVal = String(cell || '').trim();
-                                } else if (
-                                    normCol.includes('precio') ||
-                                    normCol.includes('pvp') ||
-                                    normCol.includes('importe') ||
-                                    normCol.includes('euros') ||
-                                    colKey.includes('€')
-                                ) {
-                                    if (priceVal === null) priceVal = parsePrice(cell);
-                                }
-                            });
-
-                            if (!nameVal || priceVal === null) return;
-
-                            const finalSection = resolveClinicalSection(sectionVal || tabSection || 'Grasa/Acné');
-
+                        items.forEach((item, idx) => {
+                            // Mantener ID estable si el producto ya existía en la calculadora actual
                             let prevMatch = null;
-                            if (barcodeVal) {
+                            if (item.barcode) {
                                 prevMatch = state.catalog.find(
-                                    old => sanitizeBarcode(old.barcode).toLowerCase() === barcodeVal.toLowerCase()
+                                    old => sanitizeBarcode(old.barcode).toLowerCase() === item.barcode.toLowerCase()
                                 );
                             }
                             if (!prevMatch) {
                                 prevMatch = state.catalog.find(
-                                    old => normalizeText(old.name) === normalizeText(nameVal)
+                                    old => normalizeText(old.name) === normalizeText(item.name)
                                 );
                             }
 
@@ -1580,16 +2374,17 @@
 
                             importedCatalog.push({
                                 id: itemId,
-                                section: finalSection,
-                                barcode: barcodeVal,
-                                name: nameVal,
-                                price: priceVal
+                                section: item.section,
+                                barcode: item.barcode,
+                                name: item.name,
+                                price: item.price,
+                                stock: item.stock
                             });
                         });
                     });
 
                     if (importedCatalog.length === 0) {
-                        showToast('El archivo no contiene filas válidas de Nombre y Precio', 'warning');
+                        showToast('No se detectaron filas válidas con Nombre y Precio en el Excel', 'warning');
                         return;
                     }
 
@@ -1601,9 +2396,9 @@
                     renderCatalogView();
                     renderCalculatorView();
 
-                    showToast(`Importados ${importedCatalog.length} productos en Zeas Cosmetics`);
+                    showToast(`Catálogo actualizado: ${importedCatalog.length} productos importados`);
                 } catch (err) {
-                    showToast('Error al leer el archivo Excel', 'error');
+                    showToast('Error al procesar el archivo Excel', 'error');
                 }
             };
 
@@ -1621,7 +2416,8 @@
                 Codigo_Barras: item.barcode || '',
                 Nombre: item.name,
                 Precio: Number(item.price),
-                Seccion: item.section || 'Grasa/Acné'
+                Seccion: item.section || 'Grasa/Acné',
+                Cantidad: item.stock !== undefined && item.stock !== '' ? item.stock : ''
             }));
 
             const worksheet = XLSX.utils.json_to_sheet(rows);
@@ -1629,17 +2425,18 @@
                 { wch: 18 },
                 { wch: 46 },
                 { wch: 12 },
-                { wch: 16 }
+                { wch: 16 },
+                { wch: 12 }
             ];
 
             const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, 'Zeas_Cosmetics');
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Catalogo_Completo');
 
             XLSX.writeFile(workbook, 'Zeas_Cosmetics_Catalogo.xlsx');
             showToast('Catálogo exportado a Excel (.xlsx)');
         }
 
-        // Inicio de aplicación
+        // Inicialización al cargar la PWA
         window.onload = function () {
             buildAppleTouchIcon();
             loadStorage();
